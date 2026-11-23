@@ -1,0 +1,61 @@
+{
+  "name": "dsh-personal-model-picker",
+  "version": "1.1.7",
+  "type": "module",
+  "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/JACK5920/dsh-personal-model-picker.git"
+  },
+  "main": "./dist/index.js",
+  "exports": {
+    ".": "./dist/index.js",
+    "./client": "./dist/client.cjs",
+    "./package.json": "./package.json"
+  },
+  "files": [
+    "dist",
+    "src",
+    "cordis.patch.yml",
+    "README.md",
+    "LICENSE",
+    "THIRD_PARTY_NOTICES.md"
+  ],
+  "dsh": {
+    "client": {
+      "inject": [
+        "@deepseek-ai/dsh-api-session-controller",
+        "@deepseek-ai/dsh-client-locale",
+        "@deepseek-ai/dsh-client-ui-commands",
+        "@deepseek-ai/dsh-api-remotes"
+      ],
+      "platform": "web"
+    },
+    "bundle": {
+      "patch": "./cordis.patch.yml",
+      "order": {
+        "after": [
+          "@deepseek-ai/dsh-web-app"
+        ]
+      }
+    }
+  },
+  "description": "输入框旁的紧凑双栏模型选择器，支持切换服务商、模型和推理等级。",
+  "keywords": [
+    "dsh",
+    "dsh-plugin",
+    "deepseek-harness",
+    "ui",
+    "models"
+  ],
+  "engines": {
+    "node": ">=22",
+    "dsh": ">=0.2.0-rc.2 <0.3.0-0"
+  },
+  "scripts": {
+    "build": "node scripts/build.mjs",
+    "verify": "node scripts/build.mjs --verify && node scripts/selection-helpers.test.mjs",
+    "check": "node --check dist/index.js && node --check dist/client.cjs",
+    "prepack": "node scripts/build.mjs --verify"
+  }
+}
