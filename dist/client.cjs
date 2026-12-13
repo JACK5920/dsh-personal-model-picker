@@ -1087,7 +1087,8 @@ function apply(ctx) {
 					const directory = models.directoryFor(session.sessionId);
 					const selection = selectionOf(directory.store.getSnapshot(), option.id);
 					if (selection === void 0) throw new Error("this provider's catalog failed to load — pick a model from a loaded group");
-					await directory.select(selection);
+					const result = await directory.select(selection);
+					if (!result.ok) throw new Error(`${result.error.code}: ${result.error.message}`);
 				}
 			}
 		}), "dsh-personal-model-picker: /model contribution");
@@ -1107,7 +1108,7 @@ function apply(ctx) {
 					load: () => {
 						if (available) directory.load().catch(() => {});
 					},
-					select: (selection) => available ? directory.select(selection).then(() => true, () => false) : Promise.resolve(false)
+					select: (selection) => available ? directory.select(selection).then((result) => result.ok === true, () => false) : Promise.resolve(false)
 				};
 			}
 		}, ModelSelect));

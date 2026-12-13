@@ -31,7 +31,7 @@ dsh plugin --profile web add github:JuYueYe/dsh-personal-model-picker
 
 **版本与兼容**
 
-- 当前版本 `1.2.0`。包清单声明的目标宿主范围为 DSH `^0.3.0-rc.1`，覆盖当前 `0.3.0-rc.1`；其余版本仍需按实际宿主验证。原始改编基线为 `0.1.5-rc.2`。
+- 当前版本 `1.2.1`。包清单声明的目标宿主范围为 DSH `^0.3.0-rc.1`，覆盖当前 `0.3.0-rc.1`；其余版本仍需按实际宿主验证。原始改编基线为 `0.1.5-rc.2`。
 - 图标导出随核心版本改过名：0.1.5 时代是 `IconXxx14` / `IconXxx16`，`0.2.0-rc.2` 起统一为 `IconXxxRegular`。本插件按 `...Regular` 取名——名字对不上时图标取到 `undefined`，React 渲染 `<undefined />` 会抛错，座位项被槽机制除名（`abdicate`），表现为**模型入口整个消失**（而不是样式错乱）。换核时先核对 `@deepseek-ai/dsh-client-ui-primitives` 的实际导出。
 - 用词与官方对齐：`推理等级`（官方 `menu.effort`）。
 - DSH `0.3.0-rc.1` 兼容移植要点：模型目录改由 `remote.models.catalog()` 读取（原 `remote.session.modelCatalog()`）；模型目录服务 `ModelDirectoryResolver` 仍以 Cordis `Service`（名 `modelDirectories`）注册，依赖新增 `remote.models`、`remote.subagents`；per-session 目录改用绑定（binding）作为缓存键；选择按会话类型路由到 `remote.session.selectModel` 或 `remote.subagents.selectModelByUser`；可选择性判定改为 `address.mode === "continuable"`。
@@ -71,6 +71,10 @@ pnpm update dsh-personal-model-picker
 停用该 bundle，或把它从 `dsh.profile.bundles` 移除，然后**重启宿主**，官方模型入口即恢复。本插件只禁用官方那一个 entry、不直接改官方文件，因此移除后不会留下需要手工修复的残留。
 
 ## 变更
+
+### 1.2.1
+
+- **修**：模型选择失败时提示丢失。1.2.0 把 `directory.select()` 从「抛异常」改成「返回 `{ok, error}`」，但两处调用仍按旧契约写，失败被当成成功——输入框旁的模型按钮不弹失败 toast、`/model` 弹出层也不报错。现在槽位回调按 `result.ok === true` 判定，`/model` 在 `!result.ok` 时抛出 `${code}: ${message}`，失败提示恢复。
 
 ### 1.2.0
 

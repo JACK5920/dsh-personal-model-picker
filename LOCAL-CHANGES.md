@@ -1,6 +1,6 @@
 # 本地增强说明（JACK5920）
 
-本仓库基于 `JuYueYe/dsh-personal-model-picker` v1.1.7（MIT）的发布包，在其客户端实现上做了本地增强；当前工作副本版本为 v1.2.0。
+本仓库基于 `JuYueYe/dsh-personal-model-picker` v1.1.7（MIT）的发布包，在其客户端实现上做了本地增强；当前工作副本版本为 v1.2.1。
 运行时真正加载的是 `dist/client.cjs`（`src/model-select.js` 等为对应的可读源文件，二者已同步修改）。
 **未修改 DeepSeek Harness 宿主（app.asar）任何内容**，所有改动仅限本插件。
 
