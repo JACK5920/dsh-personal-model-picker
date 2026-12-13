@@ -1,6 +1,6 @@
 # 本地增强说明（JACK5920）
 
-本仓库基于 `JuYueYe/dsh-personal-model-picker` v1.1.7（MIT）的发布包，在其客户端实现上做了本地增强。
+本仓库基于 `JuYueYe/dsh-personal-model-picker` v1.1.7（MIT）的发布包，在其客户端实现上做了本地增强；当前工作副本版本为 v1.2.0。
 运行时真正加载的是 `dist/client.cjs`（`src/model-select.js` 等为对应的可读源文件，二者已同步修改）。
 **未修改 DeepSeek Harness 宿主（app.asar）任何内容**，所有改动仅限本插件。
 
@@ -32,7 +32,8 @@
 
 ## 兼容性 / 注意
 
-- 仅适用于 DSH `>=0.2.0-rc.2 <0.3.0-0`，与上游一致。
+- 兼容声明已更新为 DSH `^0.3.0-rc.1`（当前运行 `0.3.0-rc.1`）。移植要点：`remote.models.catalog()` 取代 `remote.session.modelCatalog()`；`ModelDirectoryResolver` 依赖新增 `remote.models`、`remote.subagents`，per-session 目录以绑定（binding）为缓存键；选择按会话路由到 `session.selectModel` / `subagents.selectModelByUser`；可选择性按 `address.mode === "continuable"` 判定。改动同步于 `src/catalog.js`、`src/directory.js`、`src/service.js` 与 `dist/client.cjs`。
 - 本仓库是**发布包快照**（含打包后的 `dist/client.cjs`），不是上游 TypeScript 源码工程；
   `package.json` 中的 `build/verify` 脚本依赖上游构建目录，若需从源码重建请以上游仓库为准。
+- DSH `0.2.2-rc.2` 起 Client bundle 支持 stylesheet manifest；旧产物仍可通过兼容 loader 执行，但其自插入的样式会在停用或替换后保留到页面刷新。此快照没有上游构建脚本，重新生成 manifest 产物需在上游构建工程完成。
 - 升级上游版本后如需重新应用上述改动，请对照 `src/model-select.js` 与 `dist/client.cjs` 的差异迁移。

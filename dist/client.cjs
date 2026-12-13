@@ -6,30 +6,29 @@ let react = require("react");
 let react_dom = require("react-dom");
 let _deepseek_ai_dsh_client_ui_primitives = require("@deepseek-ai/dsh-client-ui-primitives");
 
-//#region lib/types/client/catalog.js
+
+
+
+
+//#region lib/types/client/catalog.js (ported to 0.3.0-rc.1 API)
 /** One Host-generation model catalog shared by every Session selector. */
-/** Loads at most one model catalog for the current Host generation. */
 var ModelCatalogDirectory = class {
 	ctx;
-	/** Current shared catalog value and load lifecycle. */
 	store = (0, _deepseek_ai_dsh_client_store.createSnapshotStore)({
 		value: null,
 		status: "idle",
 		error: null
 	});
+	/** adapter-declared reasoning metadata, keyed by provider/model. */
+	reasoning = new Map();
+	reasoningFor(selection) {
+		return this.reasoning.get(JSON.stringify([selection.provider, selection.model]));
+	}
 	generation = 0;
 	inflight;
-	/**
-	* @param ctx - the providing plugin's context, whose `remote.session`
-	* namespace carries the Host-generation catalog.
-	*/
 	constructor(ctx) {
 		this.ctx = ctx;
 	}
-	/**
-	* Return the current generation's catalog, sharing its one in-flight load.
-	* @returns the loaded global catalog.
-	*/
 	load() {
 		const state = this.store.getSnapshot();
 		if (state.status === "ready" && state.value !== null) return Promise.resolve(state.value);
@@ -39,13 +38,18 @@ var ModelCatalogDirectory = class {
 			draft.status = "loading";
 			draft.error = null;
 		});
-		const operation = this.ctx.remote.session.modelCatalog().then((response) => {
+		// 0.3.0 exposes the catalog on `remote.models`, not `remote.session`.
+		const operation = this.ctx.remote.models.catalog().then((response) => {
 			if (!response.ok) throw new Error(`${response.error.code}: ${response.error.message}`);
-			if (generation === this.generation) this.store.set({
-				value: response.value,
-				status: "ready",
-				error: null
-			});
+			if (generation === this.generation) {
+				for (const group of response.value.groups) for (const model of group.models)
+					this.reasoning.set(JSON.stringify([group.id, model.id]), model.reasoning);
+				this.store.set({
+					value: response.value,
+					status: "ready",
+					error: null
+				});
+			}
 			return response.value;
 		}).catch((error) => {
 			if (generation === this.generation) this.store.update((draft) => {
@@ -59,10 +63,6 @@ var ModelCatalogDirectory = class {
 		this.inflight = operation;
 		return operation;
 	}
-	/**
-	* Invalidate the loaded catalog; the next explicit menu read reloads it.
-	* @param clear - whether values from the previous Host generation must be hidden.
-	*/
 	invalidate(clear = false) {
 		this.generation += 1;
 		this.inflight = void 0;
@@ -73,55 +73,67 @@ var ModelCatalogDirectory = class {
 			error: null
 		});
 	}
-	/** Invalidate and reload the catalog after a Host-side model input changes. */
 	refresh() {
 		this.invalidate();
 		this.load().catch(() => {});
 	}
-	/** Clear Host-specific values and load the replacement Host generation. */
 	resetGeneration() {
+		this.reasoning.clear();
 		this.invalidate(true);
 		this.load().catch(() => {});
 	}
 };
 //#endregion
 
-//#region lib/types/client/directory.js
+//#region lib/types/client/directory.js (ported to 0.3.0-rc.1 API)
+/** 0.3.0 model-selectability rule: a session is selectable when unaddressed or continuable. */
+function modelSelectable(address) {
+	return address === void 0 || address.mode === "continuable";
+}
+/** Projection value is consumed as-is; kept as a named seam for future shaping. */
+function modelSelectionProjection(value) {
+	return value === void 0 ? void 0 : value;
+}
+
 /** One session's shared directory controller; disposed with the session scope. */
 var ModelDirectory = class {
-	sessions;
+	selectModel;
 	sessionId;
-	available;
+	address;
 	catalog;
 	projected;
-	/** The shared snapshot both entries render from (uSES-safe store). */
+	isBlank;
+	track;
 	store = (0, _deepseek_ai_dsh_client_store.createSnapshotStore)({
 		current: null,
 		routable: null,
 		groups: [],
 		failures: [],
 		status: "idle",
+		pending: null,
 		error: null
 	});
-	/** Latest selection operation wins; an older response never overwrites a newer one. */
 	generation = 0;
 	disposed = false;
-	resolved = false;
 	unsubscribeCatalog;
 	unsubscribeSelection;
 	/**
-	* @param sessions - the session wire face (captured from the plugin's root connection).
-	* @param sessionId - the owning session.
-	* @param available - whether this session may use Agent-bound model RPCs.
-	* @param catalog - Host-generation catalog shared by every Session.
-	* @param projected - durable model selection projected from Session history.
+	* @param selectModel - routes the selection RPC for this session.
+	* @param sessionId - owning session.
+	* @param address - subagent address used for selectability checks.
+	* @param catalog - host-generation shared catalog.
+	* @param projected - durable model selection projection.
+	* @param isBlank - whether the session has no user content yet.
+	* @param track - optional analytics sink.
 	*/
-	constructor(sessions, sessionId, available, catalog, projected) {
-		this.sessions = sessions;
+	constructor(selectModel, sessionId, address, catalog, projected, isBlank, track) {
+		this.selectModel = selectModel;
 		this.sessionId = sessionId;
-		this.available = available;
+		this.address = address;
 		this.catalog = catalog;
 		this.projected = projected;
+		this.isBlank = isBlank;
+		this.track = track;
 		this.unsubscribeCatalog = catalog.store.subscribe(() => {
 			this.syncInputs();
 		});
@@ -130,157 +142,142 @@ var ModelDirectory = class {
 		});
 		this.syncInputs();
 	}
-	/**
-	* Ensure the Host generation's shared advisory catalog is loaded.
-	* @returns the fresh directory value.
-	*/
 	async load() {
 		this.assertAvailable();
 		await this.catalog.load();
 		this.syncInputs();
 		return this.store.getSnapshot();
 	}
-	/**
-	* Select the complete provider/model/reasoning selection. The durable
-	* projection frame updates the shared current; failures surface on the store
-	* and throw so each entry's own retry surface engages.
-	* @param selection - provider, provider-owned model id, and optional adapter-owned effort.
-	*/
 	async select(selection) {
 		this.assertAvailable();
+		const previous = this.store.getSnapshot().current;
+		const previousEffort = previous?.reasoningEffort ?? (previous === null ? void 0 : this.catalog.reasoningFor(previous)?.defaultEffort);
+		const nextEffort = selection.reasoningEffort ?? this.catalog.reasoningFor(selection)?.defaultEffort;
 		const generation = ++this.generation;
 		this.store.update((s) => {
 			s.status = "selecting";
+			s.pending = selection;
 			s.error = null;
 		});
-		let result;
-		try {
-			result = await this.sessions.selectModel({
-				sessionId: this.sessionId,
-				provider: selection.provider,
-				model: selection.model,
-				...selection.reasoningEffort === void 0 ? {} : { reasoningEffort: selection.reasoningEffort }
-			});
-		}
-		catch (error) {
-			// A transport-level rejection (connection reset, RPC timeout) must not leave the
-			// store stuck on "selecting": every model row and the effort trigger are disabled
-			// while `busy`, so a stuck status is an unrecoverable UI short of a page reload.
-			if (this.disposed || generation !== this.generation) throw error;
-			const message = error instanceof Error ? error.message : String(error);
-			this.store.update((s) => {
-				s.status = "error";
-				s.error = message;
-			});
-			throw error;
-		}
-		if (this.disposed || generation !== this.generation) {
-			if (!result.ok) throw new Error(`${result.error.code}: ${result.error.message}`);
-			return;
-		}
+		const result = await this.selectModel(selection);
+		if (this.disposed || generation !== this.generation) return result.ok ? { ok: true, value: void 0 } : result;
 		if (!result.ok) {
 			this.store.update((s) => {
 				s.status = "error";
+				s.pending = null;
 				s.error = `${result.error.code}: ${result.error.message}`;
 			});
-			throw new Error(`session.selectModel failed: ${result.error.code}: ${result.error.message}`);
+			return result;
+		}
+		if (previous !== null) {
+			const from = `${previous.provider}/${previous.model}`;
+			const to = `${selection.provider}/${selection.model}`;
+			if (from !== to) this.track?.("model_switch", { ...this.isBlank() ? {} : { session_id: this.sessionId }, switch_from: from, switch_to: to });
+			if (from === to && previousEffort !== nextEffort) this.track?.("thinking_level_switch", { ...this.isBlank() ? {} : { session_id: this.sessionId }, model_name: to, switch_from: previousEffort ?? "default", switch_to: nextEffort ?? "default" });
 		}
 		this.store.update((s) => {
 			s.status = "ready";
+			s.pending = null;
 			s.error = null;
 		});
 		this.syncInputs();
+		return { ok: true, value: void 0 };
 	}
-	/**
-	* Invalidate an in-flight selection response from the previous Host generation.
-	*/
 	resetConnected() {
 		if (this.disposed) return;
 		++this.generation;
 		this.store.update((state) => {
 			if (state.status === "selecting") state.status = "idle";
+			state.pending = null;
 			state.error = null;
 		});
 		this.syncInputs();
 	}
-	/** Scope teardown: late settlements lose write access to the store. */
 	dispose() {
 		this.disposed = true;
 		this.unsubscribeSelection();
 		this.unsubscribeCatalog();
 	}
 	assertAvailable() {
-		if (!this.available()) throw new Error("model selection is unavailable for addressed subagent sessions");
+		if (!modelSelectable(this.address())) throw new Error("model selection is unavailable for addressed subagent sessions");
 	}
 	syncInputs() {
 		if (this.disposed) return;
 		const catalog = this.catalog.store.getSnapshot();
 		const projected = modelSelectionProjection(this.projected.getSnapshot());
+		const defaultSelection = this.address() === void 0 ? catalog.value?.default : void 0;
+		const intended = projected?.next ?? defaultSelection;
+		const reasoning = intended === void 0 ? void 0 : this.catalog.reasoningFor(intended);
+		const effort = intended?.reasoningEffort ?? reasoning?.defaultEffort;
+		const retainedEffort = effort === void 0 ? void 0 : reasoning?.efforts.find((level) => level.id === effort)?.name ?? effort;
 		if (catalog.status !== "ready" || catalog.value === null || projected === void 0) {
-			if (this.resolved) {
-				if (catalog.status === "error") this.store.update((state) => {
-					state.status = "error";
-					state.error = catalog.error;
-				});
-				return;
-			}
 			this.store.set({
-				current: null,
+				current: catalog.value === null ? null : this.store.getSnapshot().current,
+				...retainedEffort === void 0 ? {} : { retainedEffort },
 				routable: null,
-				groups: [],
-				failures: [],
+				groups: catalog.value?.groups ?? [],
+				failures: catalog.value?.failures ?? [],
 				status: catalog.status === "error" ? "error" : "loading",
+				pending: this.store.getSnapshot().pending,
 				error: catalog.error
 			});
 			return;
 		}
-		const current = projected.next ?? catalog.value.default;
-		this.resolved = true;
+		const selection = projected.next ?? defaultSelection;
+		const routable = selection !== void 0 && catalog.value.groups.some((group) => group.id === selection.provider && group.models.some((model) => model.id === selection.model));
 		this.store.set({
-			current,
-			routable: catalog.value.routableProviders.includes(current.provider),
+			current: selection ?? null,
+			routable,
 			groups: catalog.value.groups,
 			failures: catalog.value.failures,
 			status: this.store.getSnapshot().status === "selecting" ? "selecting" : "ready",
+			pending: this.store.getSnapshot().pending,
 			error: null
 		});
 	}
 };
-function modelSelectionProjection(value) {
-	return value === void 0 ? void 0 : value;
-}
 //#endregion
 
-//#region lib/types/client/service.js
-/**
-* ModelDirectoryResolver (`ctx.modelDirectories`): the root owner of per-session
-* {@link ModelDirectory} instances. Both selection entries (the /model popup
-* and the composer model seat) resolve their session's directory through
-* this service, which is what makes the dual entry one shared state.
-*
-* Per-session storage follows the client service pattern (InputTriggerService /
-* CommandUiRuntime): a lazy service-internal map whose entry is deleted by the
-* owning scope's disposer. The host `dsh-scope` ScopedLayers registry does
-* does not belong here: it derives scope from the host carrier mechanism
-* (object-keyed), while client scopes tag contexts with branded SessionId
-* strings, and it models global+shadow named registries — this is a
-* per-session singleton with no global layer to merge.
-*/
+//#region lib/types/client/service.js (ported to 0.3.0-rc.1 API)
+/** Map with enumerable values, keyed by object identity (sessions, bindings). */
+var WeakMapWithValues = class {
+	keys = new WeakMap();
+	valueSet = new Set();
+	values = this.valueSet;
+	get(key) { return this.keys.get(key); }
+	has(key) { return this.keys.has(key); }
+	set(key, value) {
+		if (this.keys.has(key)) {
+			const previous = this.keys.get(key);
+			if (previous === value) return this;
+			this.valueSet.delete(previous);
+		}
+		this.keys.set(key, value);
+		this.valueSet.add(value);
+		return this;
+	}
+	delete(key) {
+		if (!this.keys.has(key)) return false;
+		const value = this.keys.get(key);
+		const deleted = this.keys.delete(key);
+		this.valueSet.delete(value);
+		return deleted;
+	}
+};
+
 /** The `ctx.modelDirectories` session model-selection service. */
 var ModelDirectoryResolver = class extends _deepseek_ai_cordis.Service {
 	static inject = [
 		"sessions",
 		"remote",
-		"remote.session"
+		"remote.session",
+		"remote.models",
+		"remote.subagents"
 	];
-	live = { directories: /* @__PURE__ */ new Map() };
+	live = { directories: new WeakMapWithValues() };
 	catalog;
 	/** Localized composer-block copy; this plugin owns the string it raises. */
 	blockReason;
-	/**
-	* @param ctx - owning root context (the service registers itself as `models`).
-	* @param config - the bound translator for this plugin's own dictionary.
-	*/
 	constructor(ctx, config) {
 		super(ctx, "modelDirectories");
 		this.blockReason = config.blockReason;
@@ -288,35 +285,45 @@ var ModelDirectoryResolver = class extends _deepseek_ai_cordis.Service {
 		this.catalog.load().catch(() => {});
 		ctx.on("connection/reset", () => {
 			this.catalog.resetGeneration();
-			for (const directory of this.live.directories.values()) directory.resetConnected();
+			for (const directory of this.live.directories.values) directory.resetConnected();
 		});
-		ctx.remote.$on("llm/adapters-updated", () => {
-			this.catalog.refresh();
-		});
-		ctx.remote.$on("settings/document-updated", () => {
-			this.catalog.refresh();
-		});
-		ctx.remote.$on("credentials/reference-updated", () => {
-			this.catalog.refresh();
-		});
+		ctx.remote.$on("llm/adapters-updated", () => { this.catalog.refresh(); });
+		ctx.remote.$on("llm/models-updated", () => { this.catalog.refresh(); });
+		ctx.remote.$on("settings/document-updated", () => { this.catalog.refresh(); });
+		ctx.remote.$on("credentials/record-updated", () => { this.catalog.refresh(); });
+		ctx.remote.$on("credentials/reference-updated", () => { this.catalog.refresh(); });
 	}
 	/**
-	* Resolve the per-session shared directory (lazy; the scope disposer
-	* removes and disposes it). Unknown sessions fail loud.
-	* @param sessionId - the owning session.
-	* @returns the resident directory both entries share.
+	* Resolve the per-session shared directory. Accepts a sessionId and keeps
+	* the plugin's original call signature; internally keyed by binding as in 0.3.0.
 	*/
 	directoryFor(sessionId) {
 		const { live } = this;
-		const existing = live.directories.get(sessionId);
-		if (existing !== void 0) return existing;
 		const sessions = this.ctx.sessions;
-		const actx = sessions.scope(sessionId);
-		if (actx === void 0) throw new Error(`dsh-personal-model-picker: session "${String(sessionId)}" resolved no scope`);
 		const binding = sessions.binding(sessionId);
 		if (binding === void 0) throw new Error(`dsh-personal-model-picker: session "${String(sessionId)}" resolved no binding`);
-		const directory = new ModelDirectory(this.ctx.remote.session, sessionId, () => sessions.subagentAddress(sessionId) === void 0, this.catalog, binding.session.projections.faceOf("modelSelection"));
-		live.directories.set(sessionId, directory);
+		const existing = live.directories.get(binding);
+		if (existing !== void 0) return existing;
+		const actx = sessions.scope(sessionId);
+		if (actx === void 0) throw new Error(`dsh-personal-model-picker: session "${String(sessionId)}" resolved no scope`);
+		// 0.3.0 routes per session: normal -> session.selectModel, subagent -> subagents.selectModelByUser.
+		const selectModel = (selection) => {
+			const args = { sessionId, ...selection };
+			return sessions.subagentAddress(sessionId) === void 0
+				? this.ctx.remote.session.selectModel(args)
+				: this.ctx.remote.subagents.selectModelByUser({ childSessionId: sessionId, ...selection });
+		};
+		const address = () => sessions.subagentAddress(sessionId);
+		const directory = new ModelDirectory(
+			selectModel,
+			sessionId,
+			address,
+			this.catalog,
+			binding.session.projections.faceOf("modelSelection"),
+			() => binding.session.getSnapshot().blank,
+			(name, attributes) => this.ctx.get("productAnalytics")?.track(name, attributes)
+		);
+		live.directories.set(binding, directory);
 		const conversation = this.ctx.get("conversation");
 		if (conversation !== void 0) {
 			const publish = () => {
@@ -333,12 +340,14 @@ var ModelDirectoryResolver = class extends _deepseek_ai_cordis.Service {
 		}
 		actx.effect(() => () => {
 			directory.dispose();
-			live.directories.delete(sessionId);
+			live.directories.delete(binding);
 		}, "dsh-personal-model-picker: session directory");
 		return directory;
 	}
 };
 //#endregion
+
+
 
 //#region lib/types/client/selection-helpers.js
 /**

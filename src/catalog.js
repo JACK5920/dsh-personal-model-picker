@@ -1,27 +1,22 @@
-//#region lib/types/client/catalog.js
+//#region lib/types/client/catalog.js (ported to 0.3.0-rc.1 API)
 /** One Host-generation model catalog shared by every Session selector. */
-/** Loads at most one model catalog for the current Host generation. */
 var ModelCatalogDirectory = class {
 	ctx;
-	/** Current shared catalog value and load lifecycle. */
 	store = (0, _deepseek_ai_dsh_client_store.createSnapshotStore)({
 		value: null,
 		status: "idle",
 		error: null
 	});
+	/** adapter-declared reasoning metadata, keyed by provider/model. */
+	reasoning = new Map();
+	reasoningFor(selection) {
+		return this.reasoning.get(JSON.stringify([selection.provider, selection.model]));
+	}
 	generation = 0;
 	inflight;
-	/**
-	* @param ctx - the providing plugin's context, whose `remote.session`
-	* namespace carries the Host-generation catalog.
-	*/
 	constructor(ctx) {
 		this.ctx = ctx;
 	}
-	/**
-	* Return the current generation's catalog, sharing its one in-flight load.
-	* @returns the loaded global catalog.
-	*/
 	load() {
 		const state = this.store.getSnapshot();
 		if (state.status === "ready" && state.value !== null) return Promise.resolve(state.value);
@@ -31,13 +26,18 @@ var ModelCatalogDirectory = class {
 			draft.status = "loading";
 			draft.error = null;
 		});
-		const operation = this.ctx.remote.session.modelCatalog().then((response) => {
+		// 0.3.0 exposes the catalog on `remote.models`, not `remote.session`.
+		const operation = this.ctx.remote.models.catalog().then((response) => {
 			if (!response.ok) throw new Error(`${response.error.code}: ${response.error.message}`);
-			if (generation === this.generation) this.store.set({
-				value: response.value,
-				status: "ready",
-				error: null
-			});
+			if (generation === this.generation) {
+				for (const group of response.value.groups) for (const model of group.models)
+					this.reasoning.set(JSON.stringify([group.id, model.id]), model.reasoning);
+				this.store.set({
+					value: response.value,
+					status: "ready",
+					error: null
+				});
+			}
 			return response.value;
 		}).catch((error) => {
 			if (generation === this.generation) this.store.update((draft) => {
@@ -51,10 +51,6 @@ var ModelCatalogDirectory = class {
 		this.inflight = operation;
 		return operation;
 	}
-	/**
-	* Invalidate the loaded catalog; the next explicit menu read reloads it.
-	* @param clear - whether values from the previous Host generation must be hidden.
-	*/
 	invalidate(clear = false) {
 		this.generation += 1;
 		this.inflight = void 0;
@@ -65,13 +61,12 @@ var ModelCatalogDirectory = class {
 			error: null
 		});
 	}
-	/** Invalidate and reload the catalog after a Host-side model input changes. */
 	refresh() {
 		this.invalidate();
 		this.load().catch(() => {});
 	}
-	/** Clear Host-specific values and load the replacement Host generation. */
 	resetGeneration() {
+		this.reasoning.clear();
 		this.invalidate(true);
 		this.load().catch(() => {});
 	}

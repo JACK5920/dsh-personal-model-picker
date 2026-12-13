@@ -1,39 +1,52 @@
-//#region lib/types/client/directory.js
+//#region lib/types/client/directory.js (ported to 0.3.0-rc.1 API)
+/** 0.3.0 model-selectability rule: a session is selectable when unaddressed or continuable. */
+function modelSelectable(address) {
+	return address === void 0 || address.mode === "continuable";
+}
+/** Projection value is consumed as-is; kept as a named seam for future shaping. */
+function modelSelectionProjection(value) {
+	return value === void 0 ? void 0 : value;
+}
+
 /** One session's shared directory controller; disposed with the session scope. */
 var ModelDirectory = class {
-	sessions;
+	selectModel;
 	sessionId;
-	available;
+	address;
 	catalog;
 	projected;
-	/** The shared snapshot both entries render from (uSES-safe store). */
+	isBlank;
+	track;
 	store = (0, _deepseek_ai_dsh_client_store.createSnapshotStore)({
 		current: null,
 		routable: null,
 		groups: [],
 		failures: [],
 		status: "idle",
+		pending: null,
 		error: null
 	});
-	/** Latest selection operation wins; an older response never overwrites a newer one. */
 	generation = 0;
 	disposed = false;
-	resolved = false;
 	unsubscribeCatalog;
 	unsubscribeSelection;
 	/**
-	* @param sessions - the session wire face (captured from the plugin's root connection).
-	* @param sessionId - the owning session.
-	* @param available - whether this session may use Agent-bound model RPCs.
-	* @param catalog - Host-generation catalog shared by every Session.
-	* @param projected - durable model selection projected from Session history.
+	* @param selectModel - routes the selection RPC for this session.
+	* @param sessionId - owning session.
+	* @param address - subagent address used for selectability checks.
+	* @param catalog - host-generation shared catalog.
+	* @param projected - durable model selection projection.
+	* @param isBlank - whether the session has no user content yet.
+	* @param track - optional analytics sink.
 	*/
-	constructor(sessions, sessionId, available, catalog, projected) {
-		this.sessions = sessions;
+	constructor(selectModel, sessionId, address, catalog, projected, isBlank, track) {
+		this.selectModel = selectModel;
 		this.sessionId = sessionId;
-		this.available = available;
+		this.address = address;
 		this.catalog = catalog;
 		this.projected = projected;
+		this.isBlank = isBlank;
+		this.track = track;
 		this.unsubscribeCatalog = catalog.store.subscribe(() => {
 			this.syncInputs();
 		});
@@ -42,123 +55,98 @@ var ModelDirectory = class {
 		});
 		this.syncInputs();
 	}
-	/**
-	* Ensure the Host generation's shared advisory catalog is loaded.
-	* @returns the fresh directory value.
-	*/
 	async load() {
 		this.assertAvailable();
 		await this.catalog.load();
 		this.syncInputs();
 		return this.store.getSnapshot();
 	}
-	/**
-	* Select the complete provider/model/reasoning selection. The durable
-	* projection frame updates the shared current; failures surface on the store
-	* and throw so each entry's own retry surface engages.
-	* @param selection - provider, provider-owned model id, and optional adapter-owned effort.
-	*/
 	async select(selection) {
 		this.assertAvailable();
+		const previous = this.store.getSnapshot().current;
+		const previousEffort = previous?.reasoningEffort ?? (previous === null ? void 0 : this.catalog.reasoningFor(previous)?.defaultEffort);
+		const nextEffort = selection.reasoningEffort ?? this.catalog.reasoningFor(selection)?.defaultEffort;
 		const generation = ++this.generation;
 		this.store.update((s) => {
 			s.status = "selecting";
+			s.pending = selection;
 			s.error = null;
 		});
-		let result;
-		try {
-			result = await this.sessions.selectModel({
-				sessionId: this.sessionId,
-				provider: selection.provider,
-				model: selection.model,
-				...selection.reasoningEffort === void 0 ? {} : { reasoningEffort: selection.reasoningEffort }
-			});
-		}
-		catch (error) {
-			// A transport-level rejection (connection reset, RPC timeout) must not leave the
-			// store stuck on "selecting": every model row and the effort trigger are disabled
-			// while `busy`, so a stuck status is an unrecoverable UI short of a page reload.
-			if (this.disposed || generation !== this.generation) throw error;
-			const message = error instanceof Error ? error.message : String(error);
-			this.store.update((s) => {
-				s.status = "error";
-				s.error = message;
-			});
-			throw error;
-		}
-		if (this.disposed || generation !== this.generation) {
-			if (!result.ok) throw new Error(`${result.error.code}: ${result.error.message}`);
-			return;
-		}
+		const result = await this.selectModel(selection);
+		if (this.disposed || generation !== this.generation) return result.ok ? { ok: true, value: void 0 } : result;
 		if (!result.ok) {
 			this.store.update((s) => {
 				s.status = "error";
+				s.pending = null;
 				s.error = `${result.error.code}: ${result.error.message}`;
 			});
-			throw new Error(`session.selectModel failed: ${result.error.code}: ${result.error.message}`);
+			return result;
+		}
+		if (previous !== null) {
+			const from = `${previous.provider}/${previous.model}`;
+			const to = `${selection.provider}/${selection.model}`;
+			if (from !== to) this.track?.("model_switch", { ...this.isBlank() ? {} : { session_id: this.sessionId }, switch_from: from, switch_to: to });
+			if (from === to && previousEffort !== nextEffort) this.track?.("thinking_level_switch", { ...this.isBlank() ? {} : { session_id: this.sessionId }, model_name: to, switch_from: previousEffort ?? "default", switch_to: nextEffort ?? "default" });
 		}
 		this.store.update((s) => {
 			s.status = "ready";
+			s.pending = null;
 			s.error = null;
 		});
 		this.syncInputs();
+		return { ok: true, value: void 0 };
 	}
-	/**
-	* Invalidate an in-flight selection response from the previous Host generation.
-	*/
 	resetConnected() {
 		if (this.disposed) return;
 		++this.generation;
 		this.store.update((state) => {
 			if (state.status === "selecting") state.status = "idle";
+			state.pending = null;
 			state.error = null;
 		});
 		this.syncInputs();
 	}
-	/** Scope teardown: late settlements lose write access to the store. */
 	dispose() {
 		this.disposed = true;
 		this.unsubscribeSelection();
 		this.unsubscribeCatalog();
 	}
 	assertAvailable() {
-		if (!this.available()) throw new Error("model selection is unavailable for addressed subagent sessions");
+		if (!modelSelectable(this.address())) throw new Error("model selection is unavailable for addressed subagent sessions");
 	}
 	syncInputs() {
 		if (this.disposed) return;
 		const catalog = this.catalog.store.getSnapshot();
 		const projected = modelSelectionProjection(this.projected.getSnapshot());
+		const defaultSelection = this.address() === void 0 ? catalog.value?.default : void 0;
+		const intended = projected?.next ?? defaultSelection;
+		const reasoning = intended === void 0 ? void 0 : this.catalog.reasoningFor(intended);
+		const effort = intended?.reasoningEffort ?? reasoning?.defaultEffort;
+		const retainedEffort = effort === void 0 ? void 0 : reasoning?.efforts.find((level) => level.id === effort)?.name ?? effort;
 		if (catalog.status !== "ready" || catalog.value === null || projected === void 0) {
-			if (this.resolved) {
-				if (catalog.status === "error") this.store.update((state) => {
-					state.status = "error";
-					state.error = catalog.error;
-				});
-				return;
-			}
 			this.store.set({
-				current: null,
+				current: catalog.value === null ? null : this.store.getSnapshot().current,
+				...retainedEffort === void 0 ? {} : { retainedEffort },
 				routable: null,
-				groups: [],
-				failures: [],
+				groups: catalog.value?.groups ?? [],
+				failures: catalog.value?.failures ?? [],
 				status: catalog.status === "error" ? "error" : "loading",
+				pending: this.store.getSnapshot().pending,
 				error: catalog.error
 			});
 			return;
 		}
-		const current = projected.next ?? catalog.value.default;
-		this.resolved = true;
+		const selection = projected.next ?? defaultSelection;
+		const routable = selection !== void 0 && catalog.value.groups.some((group) => group.id === selection.provider && group.models.some((model) => model.id === selection.model));
 		this.store.set({
-			current,
-			routable: catalog.value.routableProviders.includes(current.provider),
+			current: selection ?? null,
+			routable,
 			groups: catalog.value.groups,
 			failures: catalog.value.failures,
 			status: this.store.getSnapshot().status === "selecting" ? "selecting" : "ready",
+			pending: this.store.getSnapshot().pending,
 			error: null
 		});
 	}
 };
-function modelSelectionProjection(value) {
-	return value === void 0 ? void 0 : value;
-}
 //#endregion
