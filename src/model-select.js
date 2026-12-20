@@ -300,15 +300,19 @@ function ModelSelect({ locked, available, directory, load, select, t }) {
 	});
 	itemRefs.current = [];
 	let itemIndex = 0;
-	const activeProviderId = pane.startsWith("model:") ? pane.slice("model:".length) : state.current?.provider ?? state.groups[0]?.id;
-	const activeGroup = state.groups.find((group) => group.id === activeProviderId);
+	// Left column lists the "最近使用" group above the providers; right column shows the models of
+	// whichever left entry is active: pane "model:recent" → recent models, "model:<provider>" → that
+	// provider's models, plain "model" → the current provider's models. Search overrides both.
 	const modelQuery = query.trim().toLowerCase();
+	const recentPane = modelQuery === "" && pane === "model:recent";
+	const activeProviderId = recentPane ? "" : pane.startsWith("model:") && pane !== "model:recent" ? pane.slice("model:".length) : state.current?.provider ?? state.groups[0]?.id;
+	const activeGroup = state.groups.find((group) => group.id === activeProviderId);
 	const searchMatches = modelQuery === "" ? [] : state.groups.flatMap((group) => group.models.filter((model) => `${group.name ?? ""} ${model.name ?? ""} ${model.id ?? ""}`.toLowerCase().includes(modelQuery)).map((model) => ({ group, model })));
 	const recentEntries = modelQuery === "" ? recent.flatMap((entry) => {
 		const group = state.groups.find((g) => g.id === entry.provider);
 		const model = group?.models.find((m) => m.id === entry.model);
 		return group !== void 0 && model !== void 0 ? [{ group, model }] : [];
-	}) : [];
+	}).slice(0, RECENT_LIMIT) : [];
 	const modelEffortLabel = (model) => {
 		const r = model.reasoning;
 		if (r === void 0) return t("effort.placeholder");
@@ -441,14 +445,16 @@ function ModelSelect({ locked, available, directory, load, select, t }) {
 							(0, react_jsx_runtime.jsxs)("div", {
 								style: { gridColumn: 1, gridRow: "1 / 3", display: "flex", flexDirection: "column", minWidth: 0, minHeight: 0, overflow: "hidden", padding: "0 3px 2px 0" },
 								children: [
-									recentEntries.length > 0 && (0, react_jsx_runtime.jsxs)("div", {
-										style: { flex: "none", maxHeight: 132, overflowY: "auto", overflowX: "hidden", borderBottom: "1px solid var(--dsw-alias-border-l1)", paddingBottom: 4, marginBottom: 2 },
-										children: [
-											(0, react_jsx_runtime.jsx)("div", { style: { padding: "4px 6px 2px", color: "var(--dsw-alias-label-tertiary)", fontSize: 11, fontWeight: 600 }, children: t("menu.recent") }),
-											...recentEntries.map((entry) => renderModelRow(entry.group, entry.model, true, "recent/", () => { schedulePane(`model:${entry.group.id}`); }))
-										]
-									}),
-									(0, react_jsx_runtime.jsx)("div", { style: { flex: "none", padding: "4px 6px", fontSize: 12, color: "var(--dsw-alias-label-secondary)", fontWeight: 600 }, children: t("menu.provider") }),
+									(0, react_jsx_runtime.jsxs)(react_jsx_runtime.Fragment, { children: [
+										(0, react_jsx_runtime.jsxs)("button", {
+											ref: itemRef(), type: "button", role: "menuitemradio", "aria-checked": recentPane,
+											className: clsx(ModelSelect_module_css_default.option, recentPane && ModelSelect_module_css_default.selected),
+											style: { flex: "none", width: "100%", textAlign: "left", display: "flex", alignItems: "center", gap: 8 },
+											onMouseEnter: () => { setHoverModelId(null); schedulePane("model:recent"); }, onFocus: () => { setHoverModelId(null); setPane("model:recent"); }, onClick: () => { setHoverModelId(null); setPane("model:recent"); },
+											children: [(0, react_jsx_runtime.jsx)("span", { className: ModelSelect_module_css_default.optionCopy, style: { minWidth: 0 }, children: (0, react_jsx_runtime.jsx)("span", { className: ModelSelect_module_css_default.modelName, style: { whiteSpace: "normal", overflowWrap: "anywhere", textOverflow: "clip", lineHeight: "18px" }, children: t("menu.recent") }) }), recentEntries.length > 0 ? (0, react_jsx_runtime.jsx)("span", { className: ModelSelect_module_css_default.check, style: { color: "var(--dsw-alias-label-tertiary)" }, children: (0, react_jsx_runtime.jsx)("span", { style: { fontSize: 11, lineHeight: "16px" }, children: String(recentEntries.length) }) }) : null]
+										}, "recent-group"),
+										(0, react_jsx_runtime.jsx)("div", { style: { flex: "none", padding: "4px 6px 2px", fontSize: 12, color: "var(--dsw-alias-label-secondary)", fontWeight: 600 }, children: t("menu.provider") })
+									] }),
 									(0, react_jsx_runtime.jsxs)("div", {
 										style: { flex: "1 1 auto", minHeight: 0, overflowY: "auto", overflowX: "hidden" },
 										children: [
@@ -472,6 +478,11 @@ function ModelSelect({ locked, available, directory, load, select, t }) {
 								key: activeGroup.id,
 								style: { gridColumn: 2, gridRow: "1 / 3", minWidth: 0, minHeight: 0, overflowY: "auto", overflowX: "hidden", padding: "0 0 2px 4px", borderLeft: "1px solid var(--dsw-alias-border-l1)" },
 								children: [(0, react_jsx_runtime.jsx)("div", { style: { position: "sticky", top: 0, background: "var(--dsw-alias-bg-layer-1)", padding: "4px 6px", height: 32, boxSizing: "border-box", color: "var(--dsw-alias-label-secondary)", fontSize: 12, fontWeight: 600 }, children: t("menu.model") }), modelQuery !== "" ? (searchMatches.length === 0 ? (0, react_jsx_runtime.jsx)("div", { style: { padding: "10px 6px", color: "var(--dsw-alias-label-tertiary)", fontSize: 12 }, children: "\u65E0\u5339\u914D\u6A21\u578B" }) : searchMatches.map((entry) => renderModelRow(entry.group, entry.model, true))) : activeGroup.models.map((model) => renderModelRow(activeGroup, model, false))]
+							}),
+							recentPane && (0, react_jsx_runtime.jsxs)("div", {
+								key: "recent",
+								style: { gridColumn: 2, gridRow: "1 / 3", minWidth: 0, minHeight: 0, overflowY: "auto", overflowX: "hidden", padding: "0 0 2px 4px", borderLeft: "1px solid var(--dsw-alias-border-l1)" },
+								children: [(0, react_jsx_runtime.jsx)("div", { style: { position: "sticky", top: 0, background: "var(--dsw-alias-bg-layer-1)", padding: "4px 6px", height: 32, boxSizing: "border-box", color: "var(--dsw-alias-label-secondary)", fontSize: 12, fontWeight: 600 }, children: t("menu.recent") }), recentEntries.length === 0 ? (0, react_jsx_runtime.jsx)("div", { style: { padding: "10px 6px", color: "var(--dsw-alias-label-tertiary)", fontSize: 12 }, children: "\u6682\u65E0\u6700\u8FD1\u4F7F\u7528" }) : recentEntries.map((entry) => renderModelRow(entry.group, entry.model, true, "recent/"))]
 							}),
 							footerModel !== void 0 && (0, react_jsx_runtime.jsxs)("div", { style: { gridColumn: "1 / 3", gridRow: 3, display: "flex", alignItems: "center", gap: 6, flexWrap: "wrap", padding: "6px 6px 4px", borderTop: "1px solid var(--dsw-alias-border-l1)", minWidth: 0 }, children: [(0, react_jsx_runtime.jsx)("span", { style: { flex: "none", color: "var(--dsw-alias-label-secondary)", fontSize: 12, marginRight: 2 }, children: t("menu.effort") }), footerEfforts.length === 0 ? (0, react_jsx_runtime.jsx)("span", { style: { color: "var(--dsw-alias-label-tertiary)", fontSize: 12 }, children: t("effort.providerDefault") }) : footerEfforts.map((level) => (0, react_jsx_runtime.jsx)("button", { type: "button", disabled: busy, role: "menuitemradio", "aria-checked": footerActiveEffort === level.effort, onClick: () => { chooseFooterEffort(level.effort); }, style: { flex: "none", width: "auto", minHeight: 0, border: footerActiveEffort === level.effort ? "1px solid var(--dsw-alias-border-l3)" : "1px solid var(--dsw-alias-border-l1)", background: footerActiveEffort === level.effort ? "var(--dsw-alias-interactive-bg-hover)" : "transparent", color: footerActiveEffort === level.effort ? "var(--dsw-alias-label-primary)" : "var(--dsw-alias-label-secondary)", borderRadius: 999, padding: "2px 10px", fontSize: 12, lineHeight: "18px", cursor: busy ? "default" : "pointer", fontWeight: footerActiveEffort === level.effort ? 600 : 500 }, children: level.label }, level.key))] })
 						]
