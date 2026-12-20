@@ -340,11 +340,11 @@ function ModelSelect({ locked, available, directory, load, select, t }) {
 			itemRefs.current[at] = node;
 		};
 	};
-	const renderModelRow = (group, model, showProvider, keyPrefix = "") => {
+	const renderModelRow = (group, model, showProvider, keyPrefix = "", onHoverExtra = null) => {
 		const selected = state.current?.provider === group.id && state.current.model === model.id;
 		const prefix = modelIdPrefix(model);
 		return (0, react_jsx_runtime.jsxs)("button", {
-			ref: itemRef(), type: "button", role: "menuitemradio", "aria-checked": selected, className: clsx(ModelSelect_module_css_default.option, selected && ModelSelect_module_css_default.selected), title: model.name ?? model.id, disabled: busy, onMouseEnter: () => { if (!busy) setHoverModelId(model.id); }, onFocus: () => { setHoverModelId(model.id); }, onMouseDown: (event) => { event.preventDefault(); },
+			ref: itemRef(), type: "button", role: "menuitemradio", "aria-checked": selected, className: clsx(ModelSelect_module_css_default.option, selected && ModelSelect_module_css_default.selected), title: model.name ?? model.id, disabled: busy, onMouseEnter: () => { if (!busy) { setHoverModelId(model.id); onHoverExtra?.(); } }, onFocus: () => { setHoverModelId(model.id); onHoverExtra?.(); }, onMouseDown: (event) => { event.preventDefault(); },
 			onClick: () => {
 				const reasoningEffort = reasoningEffortForModel(state.current, group.id, model);
 				choose({ provider: group.id, model: model.id, ...reasoningEffort === void 0 ? {} : { reasoningEffort } }, true);
@@ -438,10 +438,20 @@ function ModelSelect({ locked, available, directory, load, select, t }) {
 						className: "personal-model-columns",
 						style: { display: "grid", gridTemplateColumns: "minmax(0, 40%) minmax(0, 1fr)", gridTemplateRows: "32px minmax(0, 1fr) auto", width: "100%", flex: "1 1 auto", minHeight: 0, overflow: "hidden" },
 						children: [
-							(0, react_jsx_runtime.jsx)("div", { style: { gridColumn: 1, gridRow: 1, padding: "4px 6px", fontSize: 12 }, children: t("menu.provider") }),
 							(0, react_jsx_runtime.jsxs)("div", {
-								style: { gridColumn: 1, gridRow: 2, minHeight: 0, overflowY: "auto", overflowX: "hidden", padding: "0 3px 2px 0" },
+								style: { gridColumn: 1, gridRow: "1 / 3", display: "flex", flexDirection: "column", minWidth: 0, minHeight: 0, overflow: "hidden", padding: "0 3px 2px 0" },
 								children: [
+									recentEntries.length > 0 && (0, react_jsx_runtime.jsxs)("div", {
+										style: { flex: "none", maxHeight: 132, overflowY: "auto", overflowX: "hidden", borderBottom: "1px solid var(--dsw-alias-border-l1)", paddingBottom: 4, marginBottom: 2 },
+										children: [
+											(0, react_jsx_runtime.jsx)("div", { style: { padding: "4px 6px 2px", color: "var(--dsw-alias-label-tertiary)", fontSize: 11, fontWeight: 600 }, children: t("menu.recent") }),
+											...recentEntries.map((entry) => renderModelRow(entry.group, entry.model, true, "recent/", () => { schedulePane(`model:${entry.group.id}`); }))
+										]
+									}),
+									(0, react_jsx_runtime.jsx)("div", { style: { flex: "none", padding: "4px 6px", fontSize: 12, color: "var(--dsw-alias-label-secondary)", fontWeight: 600 }, children: t("menu.provider") }),
+									(0, react_jsx_runtime.jsxs)("div", {
+										style: { flex: "1 1 auto", minHeight: 0, overflowY: "auto", overflowX: "hidden" },
+										children: [
 									state.groups.map((group) => {
 										const providerSelected = state.current?.provider === group.id;
 										const providerActive = group.id === activeProviderId;
@@ -454,12 +464,14 @@ function ModelSelect({ locked, available, directory, load, select, t }) {
 										}, group.id);
 									}),
 									state.failures.map((failure) => (0, react_jsx_runtime.jsx)("div", { className: ModelSelect_module_css_default.warning, children: t("warning.groupLoad", { name: failure.name, message: failure.message }) }, failure.id))
+										]
+									})
 								]
 							}),
 							activeGroup !== void 0 && (0, react_jsx_runtime.jsxs)("div", {
 								key: activeGroup.id,
 								style: { gridColumn: 2, gridRow: "1 / 3", minWidth: 0, minHeight: 0, overflowY: "auto", overflowX: "hidden", padding: "0 0 2px 4px", borderLeft: "1px solid var(--dsw-alias-border-l1)" },
-								children: [(0, react_jsx_runtime.jsx)("div", { style: { position: "sticky", top: 0, background: "var(--dsw-alias-bg-layer-1)", padding: "4px 6px", height: 32, boxSizing: "border-box", color: "var(--dsw-alias-label-secondary)", fontSize: 12, fontWeight: 600 }, children: t("menu.model") }), modelQuery !== "" ? (searchMatches.length === 0 ? (0, react_jsx_runtime.jsx)("div", { style: { padding: "10px 6px", color: "var(--dsw-alias-label-tertiary)", fontSize: 12 }, children: "\u65E0\u5339\u914D\u6A21\u578B" }) : searchMatches.map((entry) => renderModelRow(entry.group, entry.model, true))) : (0, react_jsx_runtime.jsxs)(react_jsx_runtime.Fragment, { children: [recentEntries.length > 0 && (0, react_jsx_runtime.jsxs)(react_jsx_runtime.Fragment, { children: [(0, react_jsx_runtime.jsx)("div", { style: { padding: "4px 6px 2px", color: "var(--dsw-alias-label-tertiary)", fontSize: 11, fontWeight: 600 }, children: t("menu.recent") }), ...recentEntries.map((entry) => renderModelRow(entry.group, entry.model, true, "recent/")), (0, react_jsx_runtime.jsx)("div", { style: { height: 1, background: "var(--dsw-alias-border-l1)", margin: "4px 6px" } })] }), ...activeGroup.models.map((model) => renderModelRow(activeGroup, model, false))] })]
+								children: [(0, react_jsx_runtime.jsx)("div", { style: { position: "sticky", top: 0, background: "var(--dsw-alias-bg-layer-1)", padding: "4px 6px", height: 32, boxSizing: "border-box", color: "var(--dsw-alias-label-secondary)", fontSize: 12, fontWeight: 600 }, children: t("menu.model") }), modelQuery !== "" ? (searchMatches.length === 0 ? (0, react_jsx_runtime.jsx)("div", { style: { padding: "10px 6px", color: "var(--dsw-alias-label-tertiary)", fontSize: 12 }, children: "\u65E0\u5339\u914D\u6A21\u578B" }) : searchMatches.map((entry) => renderModelRow(entry.group, entry.model, true))) : activeGroup.models.map((model) => renderModelRow(activeGroup, model, false))]
 							}),
 							footerModel !== void 0 && (0, react_jsx_runtime.jsxs)("div", { style: { gridColumn: "1 / 3", gridRow: 3, display: "flex", alignItems: "center", gap: 6, flexWrap: "wrap", padding: "6px 6px 4px", borderTop: "1px solid var(--dsw-alias-border-l1)", minWidth: 0 }, children: [(0, react_jsx_runtime.jsx)("span", { style: { flex: "none", color: "var(--dsw-alias-label-secondary)", fontSize: 12, marginRight: 2 }, children: t("menu.effort") }), footerEfforts.length === 0 ? (0, react_jsx_runtime.jsx)("span", { style: { color: "var(--dsw-alias-label-tertiary)", fontSize: 12 }, children: t("effort.providerDefault") }) : footerEfforts.map((level) => (0, react_jsx_runtime.jsx)("button", { type: "button", disabled: busy, role: "menuitemradio", "aria-checked": footerActiveEffort === level.effort, onClick: () => { chooseFooterEffort(level.effort); }, style: { flex: "none", width: "auto", minHeight: 0, border: footerActiveEffort === level.effort ? "1px solid var(--dsw-alias-border-l3)" : "1px solid var(--dsw-alias-border-l1)", background: footerActiveEffort === level.effort ? "var(--dsw-alias-interactive-bg-hover)" : "transparent", color: footerActiveEffort === level.effort ? "var(--dsw-alias-label-primary)" : "var(--dsw-alias-label-secondary)", borderRadius: 999, padding: "2px 10px", fontSize: 12, lineHeight: "18px", cursor: busy ? "default" : "pointer", fontWeight: footerActiveEffort === level.effort ? 600 : 500 }, children: level.label }, level.key))] })
 						]
