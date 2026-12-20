@@ -880,16 +880,7 @@ function ModelSelect({ locked, available, directory, load, select, t }) {
 							(0, react_jsx_runtime.jsxs)("div", {
 								style: { gridColumn: 1, gridRow: "1 / 3", display: "flex", flexDirection: "column", minWidth: 0, minHeight: 0, overflow: "hidden", padding: "0 3px 2px 0" },
 								children: [
-									(0, react_jsx_runtime.jsxs)(react_jsx_runtime.Fragment, { children: [
-										(0, react_jsx_runtime.jsxs)("button", {
-											ref: itemRef(), type: "button", role: "menuitemradio", "aria-checked": recentPane,
-											className: clsx(ModelSelect_module_css_default.option, recentPane && ModelSelect_module_css_default.selected),
-											style: { flex: "none", width: "100%", textAlign: "left", display: "flex", alignItems: "center", gap: 8 },
-											onMouseEnter: () => { setHoverModelId(null); schedulePane("model:recent"); }, onFocus: () => { setHoverModelId(null); setPane("model:recent"); }, onClick: () => { setHoverModelId(null); setPane("model:recent"); },
-											children: [(0, react_jsx_runtime.jsx)("span", { className: ModelSelect_module_css_default.optionCopy, style: { minWidth: 0 }, children: (0, react_jsx_runtime.jsx)("span", { className: ModelSelect_module_css_default.modelName, style: { whiteSpace: "normal", overflowWrap: "anywhere", textOverflow: "clip", lineHeight: "18px" }, children: t("menu.recent") }) }), recentEntries.length > 0 ? (0, react_jsx_runtime.jsx)("span", { className: ModelSelect_module_css_default.check, style: { color: "var(--dsw-alias-label-tertiary)" }, children: (0, react_jsx_runtime.jsx)("span", { style: { fontSize: 11, lineHeight: "16px" }, children: String(recentEntries.length) }) }) : null]
-										}, "recent-group"),
-										(0, react_jsx_runtime.jsx)("div", { style: { flex: "none", padding: "4px 6px 2px", fontSize: 12, color: "var(--dsw-alias-label-secondary)", fontWeight: 600 }, children: t("menu.provider") })
-									] }),
+									(0, react_jsx_runtime.jsx)("div", { style: { flex: "none", padding: "4px 6px 2px", fontSize: 12, color: "var(--dsw-alias-label-secondary)", fontWeight: 600 }, children: t("menu.provider") }),
 									(0, react_jsx_runtime.jsxs)("div", {
 										style: { flex: "1 1 auto", minHeight: 0, overflowY: "auto", overflowX: "hidden" },
 										children: [
@@ -904,7 +895,15 @@ function ModelSelect({ locked, available, directory, load, select, t }) {
 											children: [(0, react_jsx_runtime.jsx)("span", { className: ModelSelect_module_css_default.optionCopy, style: { minWidth: 0 }, children: (0, react_jsx_runtime.jsx)("span", { className: ModelSelect_module_css_default.modelName, style: { whiteSpace: "normal", overflowWrap: "anywhere", textOverflow: "clip", lineHeight: "18px" }, children: group.name }) }), providerSelected && (0, react_jsx_runtime.jsx)("span", { className: ModelSelect_module_css_default.check, children: (0, react_jsx_runtime.jsx)(IconCheckOutlineRegular, {}) })]
 										}, group.id);
 									}),
-									state.failures.map((failure) => (0, react_jsx_runtime.jsx)("div", { className: ModelSelect_module_css_default.warning, children: t("warning.groupLoad", { name: failure.name, message: failure.message }) }, failure.id))
+									state.failures.map((failure) => (0, react_jsx_runtime.jsx)("div", { className: ModelSelect_module_css_default.warning, children: t("warning.groupLoad", { name: failure.name, message: failure.message }) }, failure.id)),
+										(0, react_jsx_runtime.jsx)("div", { style: { flex: "none", height: 1, background: "var(--dsw-alias-border-l1)", margin: "4px 6px 2px" } }),
+										(0, react_jsx_runtime.jsxs)("button", {
+											ref: itemRef(), type: "button", role: "menuitemradio", "aria-checked": recentPane,
+											className: clsx(ModelSelect_module_css_default.option, recentPane && ModelSelect_module_css_default.selected),
+											style: { width: "100%", textAlign: "left", display: "flex", alignItems: "center", gap: 8 },
+											onMouseEnter: () => { setHoverModelId(null); schedulePane("model:recent"); }, onFocus: () => { setHoverModelId(null); setPane("model:recent"); }, onClick: () => { setHoverModelId(null); setPane("model:recent"); },
+											children: [(0, react_jsx_runtime.jsx)("span", { className: ModelSelect_module_css_default.optionCopy, style: { minWidth: 0 }, children: (0, react_jsx_runtime.jsx)("span", { className: ModelSelect_module_css_default.modelName, style: { whiteSpace: "normal", overflowWrap: "anywhere", textOverflow: "clip", lineHeight: "18px" }, children: t("menu.recent") }) }), recentEntries.length > 0 ? (0, react_jsx_runtime.jsx)("span", { className: ModelSelect_module_css_default.check, style: { color: "var(--dsw-alias-label-tertiary)" }, children: (0, react_jsx_runtime.jsx)("span", { style: { fontSize: 11, lineHeight: "16px" }, children: String(recentEntries.length) }) }) : null]
+										}, "recent-group")
 										]
 									})
 								]
