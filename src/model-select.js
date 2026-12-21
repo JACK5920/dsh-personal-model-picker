@@ -32,6 +32,7 @@ const IconChevronDownOutlineRegular = iconOrNull(_deepseek_ai_dsh_client_ui_prim
 const IconChevronRightOutlineRegular = iconOrNull(_deepseek_ai_dsh_client_ui_primitives.IconChevronRightOutlineRegular);
 const IconCheckOutlineRegular = iconOrNull(_deepseek_ai_dsh_client_ui_primitives.IconCheckOutlineRegular);
 const IconWarningOutlineRegular = iconOrNull(_deepseek_ai_dsh_client_ui_primitives.IconWarningOutlineRegular);
+const IconSettingsOutlineRegular = iconOrNull(_deepseek_ai_dsh_client_ui_primitives.IconSettingsOutlineRegular);
 const Toast = iconOrNull(_deepseek_ai_dsh_client_ui_primitives.Toast);
 /** Unplaced portal card: hidden but laid out at a fixed origin so offsetWidth/offsetHeight are real (Menu primitive's measure pass). */
 const MEASURE_STYLE = {
@@ -75,7 +76,7 @@ const rememberRecentModel = (selection) => {
 * store/verbs) + the standard locale seat.
 * @returns the trigger and, while open, the two-level menu.
 */
-function ModelSelect({ locked, available, directory, load, select, t }) {
+function ModelSelect({ locked, available, directory, load, select, openSettings, t }) {
 	const effortDisplayName = (value) => {
 		const key = EFFORT_LABEL_KEYS[String(value).toLowerCase()];
 		return key === void 0 ? value : t(key);
@@ -430,7 +431,7 @@ function ModelSelect({ locked, available, directory, load, select, t }) {
 							(0, react_jsx_runtime.jsx)(IconChevronRightOutlineRegular, { className: ModelSelect_module_css_default.cellChevron })
 						]
 					})] }),
-					pane.startsWith("model") && (0, react_jsx_runtime.jsx)("div", { style: { flex: "none", padding: "2px 6px 4px", borderBottom: "1px solid var(--dsw-alias-border-l1)", marginBottom: 2 }, children: (0, react_jsx_runtime.jsx)("input", { type: "text", value: query, placeholder: "\u641C\u7D22\u6A21\u578B\u540D\u79F0\u3001ID \u6216\u4F9B\u5E94\u5546\u2026", "aria-label": "\u641C\u7D22\u6A21\u578B", onChange: (event) => setQuery(event.target.value), style: { width: "100%", boxSizing: "border-box", height: 22, background: "transparent", border: "none", borderRadius: 0, color: "var(--dsw-alias-label-primary)", fontSize: 12, padding: "0 6px", outline: "none" } }) }),
+					pane.startsWith("model") && (0, react_jsx_runtime.jsxs)("div", { style: { flex: "none", display: "flex", alignItems: "center", gap: 2, padding: "2px 6px 4px", borderBottom: "1px solid var(--dsw-alias-border-l1)", marginBottom: 2 }, children: [(0, react_jsx_runtime.jsx)("input", { type: "text", value: query, placeholder: "\u641C\u7D22\u6A21\u578B\u540D\u79F0\u3001ID \u6216\u4F9B\u5E94\u5546\u2026", "aria-label": "\u641C\u7D22\u6A21\u578B", onChange: (event) => setQuery(event.target.value), style: { flex: "1 1 auto", minWidth: 0, boxSizing: "border-box", height: 22, background: "transparent", border: "none", borderRadius: 0, color: "var(--dsw-alias-label-primary)", fontSize: 12, padding: "0 6px", outline: "none" } }), (0, react_jsx_runtime.jsx)("button", { type: "button", className: "personal-model-gear", title: t("menu.settings"), "aria-label": t("menu.settings"), onClick: (event) => { event.preventDefault(); event.stopPropagation(); close(); openSettings?.(); }, children: (0, react_jsx_runtime.jsx)(IconSettingsOutlineRegular, { size: 14 }) })] }),
 					pane.startsWith("model") && (0, react_jsx_runtime.jsxs)("div", {
 						className: "personal-model-columns",
 						style: { display: "grid", gridTemplateColumns: "minmax(0, 40%) minmax(0, 1fr)", gridTemplateRows: "32px minmax(0, 1fr) auto", width: "100%", flex: "1 1 auto", minHeight: 0, overflow: "hidden" },

@@ -395,6 +395,7 @@ function clsx() {
 
 //#region \0dsh-css:/home/runner/work/deepseek-harness/deepseek-harness/packages/client/ui-model-selection/src/client/ModelSelect.module.css.mjs
 let css = "._7KE1Ra_root{min-width:0;position:relative}._7KE1Ra_trigger{min-width:0;max-width:min(360px,45cqw);height:28px;color:var(--dsw-alias-label-secondary);cursor:pointer;background:0 0;border:none;border-radius:24px;outline:none;align-items:center;gap:4px;padding:0 4px 0 8px;font-size:13px;font-weight:500;line-height:20px;display:flex}._7KE1Ra_trigger:hover:not(:disabled){background:var(--dsw-alias-interactive-bg-hover)}._7KE1Ra_trigger:focus-visible{box-shadow:0 0 0 2px var(--dsw-alias-border-l3)}._7KE1Ra_trigger:disabled{color:var(--dsw-alias-label-dimmed);cursor:default}._7KE1Ra_triggerLabel{text-overflow:ellipsis;white-space:nowrap;min-width:0;overflow:hidden}._7KE1Ra_triggerEffort{text-overflow:ellipsis;white-space:nowrap;min-width:0;color:var(--dsw-alias-label-caption);flex-shrink:1000;overflow:hidden}._7KE1Ra_triggerIcon{flex:none;display:none}@container (width<=360px){._7KE1Ra_triggerIcon{display:block}._7KE1Ra_triggerLabel,._7KE1Ra_triggerEffort{display:none}}._7KE1Ra_chevron{color:var(--dsw-alias-label-caption);flex:none;transition:transform .12s}._7KE1Ra_chevronOpen{transform:rotate(180deg)}._7KE1Ra_menu{z-index:1100;background:var(--dsw-alias-bg-layer-1);--dsw-elevation-stroke-color:var(--dsw-alias-border-l1);width:max-content;min-width:min(240px,100vw - 32px);max-width:min(420px,100vw - 32px);max-height:min(360px,100vh - 96px);box-shadow:var(--dsw-elevation-prominent);color:var(--dsw-alias-label-primary);--dsh-scrollbar-thumb:var(--dsw-alias-scrollbar-bg-l2);--dsh-scrollbar-thumb-hover:var(--dsw-alias-scrollbar-hover-l2);border:0;border-radius:20px;flex-direction:column;padding:4px;display:flex;position:fixed;overflow:hidden}._7KE1Ra_status,._7KE1Ra_empty{color:var(--dsw-alias-label-tertiary);padding:10px;font-size:13px;line-height:20px}._7KE1Ra_error,._7KE1Ra_warning{background:var(--dsw-alias-interactive-bg-hover-danger);color:var(--dsw-alias-state-error-primary);border-radius:8px;justify-content:space-between;align-items:flex-start;gap:8px;margin-bottom:4px;padding:7px 8px;font-size:12px;line-height:18px;display:flex}._7KE1Ra_warning{background:var(--dsw-alias-bg-module-platform);color:var(--dsw-alias-state-warn-label)}._7KE1Ra_retry{color:inherit;font:inherit;cursor:pointer;background:0 0;border:none;flex:none;padding:0;font-weight:600}._7KE1Ra_groups{min-height:0;overflow-y:auto}._7KE1Ra_group+._7KE1Ra_group{margin-top:4px}._7KE1Ra_groupTitle{z-index:1;background:var(--dsw-alias-bg-layer-1);color:var(--dsw-alias-label-tertiary);padding:5px 8px 3px;font-size:12px;font-weight:500;line-height:18px;position:sticky;top:0}._7KE1Ra_option{box-sizing:border-box;width:auto;min-width:100%;min-height:38px;color:inherit;text-align:left;cursor:pointer;background:0 0;border:none;border-radius:10px;outline:none;align-items:center;gap:8px;padding:6px 8px;display:flex}._7KE1Ra_option:hover:not(:disabled),._7KE1Ra_option:focus-visible{background:var(--dsw-alias-interactive-bg-hover)}._7KE1Ra_selected{background:0 0}._7KE1Ra_option:disabled{color:var(--dsw-alias-label-dimmed);cursor:default}._7KE1Ra_optionCopy{flex-direction:column;flex:1;min-width:0;display:flex}._7KE1Ra_modelName{color:inherit;text-overflow:ellipsis;white-space:nowrap;font-size:14px;font-weight:500;line-height:20px;overflow:hidden}._7KE1Ra_check{color:var(--dsw-alias-label-primary);flex:0 0 18px;place-items:center;display:grid}._7KE1Ra_cell{box-sizing:border-box;width:auto;min-width:100%;height:40px;color:var(--dsw-alias-label-primary);cursor:pointer;text-align:left;background:0 0;border:none;border-radius:10px;align-items:center;gap:8px;padding:0 10px;font-size:14px;line-height:22px;display:flex}._7KE1Ra_cell:hover{background:var(--dsw-alias-interactive-bg-hover)}._7KE1Ra_cellLabel{white-space:nowrap;flex:none}._7KE1Ra_cellValue{text-overflow:ellipsis;white-space:nowrap;text-align:right;min-width:0;color:var(--dsw-alias-label-tertiary);flex:auto;overflow:hidden}._7KE1Ra_cellChevron{color:var(--dsw-alias-label-tertiary);flex:none}";
+css += ".personal-model-gear{flex:none;display:inline-flex;align-items:center;justify-content:center;width:24px;height:24px;padding:0;border:none;border-radius:6px;background:transparent;color:var(--dsw-alias-label-tertiary);cursor:pointer;transition:transform .45s cubic-bezier(.34,1.56,.64,1),background-color .18s,color .18s}.personal-model-gear:hover{transform:rotate(180deg);background:var(--dsw-alias-interactive-bg-hover);color:var(--dsw-alias-label-primary);animation:personal-model-gear-spin 1.4s linear .45s infinite}.personal-model-gear:active{transform:rotate(360deg) scale(.9)}.personal-model-gear:focus-visible{outline:2px solid var(--dsw-alias-border-l3);outline-offset:1px}@keyframes personal-model-gear-spin{to{transform:rotate(360deg)}}";
 css += ".personal-model-columns button{min-height:30px;padding:4px 6px;gap:3px!important;width:100%;min-width:0;border-radius:6px;font-size:12px;line-height:20px}.personal-model-columns button span{font-size:12px}.personal-model-columns button:hover,.personal-model-columns button:focus-visible{background:var(--dsw-alias-interactive-bg-hover)}.personal-model-columns ._7KE1Ra_check{flex-basis:14px}.personal-model-columns ._7KE1Ra_selected{background:var(--dsw-alias-interactive-bg-hover)}";
 const tagId = "dsh-personal-model-picker/ModelSelect.module.css";
 if (typeof document !== "undefined" && document.querySelector("style[data-plugin-css=" + JSON.stringify(tagId) + "]") === null) {
@@ -467,6 +468,7 @@ const IconChevronDownOutlineRegular = iconOrNull(_deepseek_ai_dsh_client_ui_prim
 const IconChevronRightOutlineRegular = iconOrNull(_deepseek_ai_dsh_client_ui_primitives.IconChevronRightOutlineRegular);
 const IconCheckOutlineRegular = iconOrNull(_deepseek_ai_dsh_client_ui_primitives.IconCheckOutlineRegular);
 const IconWarningOutlineRegular = iconOrNull(_deepseek_ai_dsh_client_ui_primitives.IconWarningOutlineRegular);
+const IconSettingsOutlineRegular = iconOrNull(_deepseek_ai_dsh_client_ui_primitives.IconSettingsOutlineRegular);
 const Toast = iconOrNull(_deepseek_ai_dsh_client_ui_primitives.Toast);
 /** Unplaced portal card: hidden but laid out at a fixed origin so offsetWidth/offsetHeight are real (Menu primitive's measure pass). */
 const MEASURE_STYLE = {
@@ -510,7 +512,7 @@ const rememberRecentModel = (selection) => {
 * store/verbs) + the standard locale seat.
 * @returns the trigger and, while open, the two-level menu.
 */
-function ModelSelect({ locked, available, directory, load, select, t }) {
+function ModelSelect({ locked, available, directory, load, select, openSettings, t }) {
 	const effortDisplayName = (value) => {
 		const key = EFFORT_LABEL_KEYS[String(value).toLowerCase()];
 		return key === void 0 ? value : t(key);
@@ -865,7 +867,7 @@ function ModelSelect({ locked, available, directory, load, select, t }) {
 							(0, react_jsx_runtime.jsx)(IconChevronRightOutlineRegular, { className: ModelSelect_module_css_default.cellChevron })
 						]
 					})] }),
-					pane.startsWith("model") && (0, react_jsx_runtime.jsx)("div", { style: { flex: "none", padding: "2px 6px 4px", borderBottom: "1px solid var(--dsw-alias-border-l1)", marginBottom: 2 }, children: (0, react_jsx_runtime.jsx)("input", { type: "text", value: query, placeholder: "\u641C\u7D22\u6A21\u578B\u540D\u79F0\u3001ID \u6216\u4F9B\u5E94\u5546\u2026", "aria-label": "\u641C\u7D22\u6A21\u578B", onChange: (event) => setQuery(event.target.value), style: { width: "100%", boxSizing: "border-box", height: 22, background: "transparent", border: "none", borderRadius: 0, color: "var(--dsw-alias-label-primary)", fontSize: 12, padding: "0 6px", outline: "none" } }) }),
+					pane.startsWith("model") && (0, react_jsx_runtime.jsxs)("div", { style: { flex: "none", display: "flex", alignItems: "center", gap: 2, padding: "2px 6px 4px", borderBottom: "1px solid var(--dsw-alias-border-l1)", marginBottom: 2 }, children: [(0, react_jsx_runtime.jsx)("input", { type: "text", value: query, placeholder: "\u641C\u7D22\u6A21\u578B\u540D\u79F0\u3001ID \u6216\u4F9B\u5E94\u5546\u2026", "aria-label": "\u641C\u7D22\u6A21\u578B", onChange: (event) => setQuery(event.target.value), style: { flex: "1 1 auto", minWidth: 0, boxSizing: "border-box", height: 22, background: "transparent", border: "none", borderRadius: 0, color: "var(--dsw-alias-label-primary)", fontSize: 12, padding: "0 6px", outline: "none" } }), (0, react_jsx_runtime.jsx)("button", { type: "button", className: "personal-model-gear", title: t("menu.settings"), "aria-label": t("menu.settings"), onClick: (event) => { event.preventDefault(); event.stopPropagation(); close(); openSettings?.(); }, children: (0, react_jsx_runtime.jsx)(IconSettingsOutlineRegular, { size: 14 }) })] }),
 					pane.startsWith("model") && (0, react_jsx_runtime.jsxs)("div", {
 						className: "personal-model-columns",
 						style: { display: "grid", gridTemplateColumns: "minmax(0, 40%) minmax(0, 1fr)", gridTemplateRows: "32px minmax(0, 1fr) auto", width: "100%", flex: "1 1 auto", minHeight: 0, overflow: "hidden" },
@@ -986,6 +988,7 @@ const zh = {
 	"menu.provider": "供应商",
 	"menu.model": "模型",
 	"menu.recent": "最近使用",
+	"menu.settings": "打开模型设置",
 	"effort.placeholder": "标准",
 	"effort.prefix": "推理等级：",
 	"menu.effort": "推理等级",
@@ -1020,6 +1023,7 @@ const en = {
 	"menu.provider": "Provider",
 	"menu.model": "Model",
 	"menu.recent": "Recently used",
+	"menu.settings": "Open model settings",
 	"effort.placeholder": "Standard",
 	"effort.prefix": "Effort: ",
 	"menu.effort": "Effort",
@@ -1143,6 +1147,21 @@ function apply(ctx) {
 	ctx.inject(["slots", "modelDirectories"], (scope) => {
 		const models = scope.modelDirectories;
 		const sessions = scope.sessions;
+		const openModelSettings = () => {
+			try {
+				const entry = scope.slots.entries("sidebar.settings").find((item) => item?.store !== void 0);
+				const instance = entry?.store?.create?.();
+				if (instance?.actions?.openSection) {
+					instance.actions.openSection("models");
+					return true;
+				}
+				if (instance?.actions?.open) {
+					instance.actions.open();
+					return true;
+				}
+			} catch {}
+			return false;
+		};
 		scope.slots.inject("conversation.input.model", () => scope.slots.register({
 			name: "conversation.input.model",
 			locale: NS,
@@ -1152,6 +1171,7 @@ function apply(ctx) {
 				return {
 					available,
 					directory: directory.store,
+					openSettings: openModelSettings,
 					load: () => {
 						if (available) directory.load().catch(() => {});
 					},

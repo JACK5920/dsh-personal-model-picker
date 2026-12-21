@@ -100,6 +100,21 @@ function apply(ctx) {
 	ctx.inject(["slots", "modelDirectories"], (scope) => {
 		const models = scope.modelDirectories;
 		const sessions = scope.sessions;
+		const openModelSettings = () => {
+			try {
+				const entry = scope.slots.entries("sidebar.settings").find((item) => item?.store !== void 0);
+				const instance = entry?.store?.create?.();
+				if (instance?.actions?.openSection) {
+					instance.actions.openSection("models");
+					return true;
+				}
+				if (instance?.actions?.open) {
+					instance.actions.open();
+					return true;
+				}
+			} catch {}
+			return false;
+		};
 		scope.slots.inject("conversation.input.model", () => scope.slots.register({
 			name: "conversation.input.model",
 			locale: NS,
@@ -109,6 +124,7 @@ function apply(ctx) {
 				return {
 					available,
 					directory: directory.store,
+					openSettings: openModelSettings,
 					load: () => {
 						if (available) directory.load().catch(() => {});
 					},
