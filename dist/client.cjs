@@ -721,7 +721,7 @@ function ModelSelect({ locked, available, directory, load, select, t }) {
 		select(selection).then(settleSelection);
 	};
 	const waiting = state.current === null && state.status === "loading";
-	const modelLabel = waiting ? t("trigger.loading") : currentChoice?.model.name ?? (state.current === null ? t("trigger.fallback") : `${state.current.provider}/${state.current.model}`);
+	const modelLabel = waiting ? t("trigger.loading") : currentChoice?.model.id ?? (state.current === null ? t("trigger.fallback") : `${state.current.provider}/${state.current.model}`);
 	const triggerLabel = effortLabel === void 0 ? modelLabel : `${modelLabel} · ${effortLabel}`;
 	const triggerAria = waiting ? t("trigger.loading") : state.current === null ? t("trigger.selectAria") : effortLabel === void 0 ? t("trigger.aria", { model: modelLabel }) : t("trigger.ariaEffort", {
 		model: modelLabel,
@@ -781,7 +781,7 @@ function ModelSelect({ locked, available, directory, load, select, t }) {
 				const reasoningEffort = reasoningEffortForModel(state.current, group.id, model);
 				choose({ provider: group.id, model: model.id, ...reasoningEffort === void 0 ? {} : { reasoningEffort } }, true);
 			},
-			children: [(0, react_jsx_runtime.jsxs)("span", { className: ModelSelect_module_css_default.optionCopy, style: { display: "flex", flexDirection: "row", alignItems: "center", gap: 6, minWidth: 0, whiteSpace: "nowrap", overflow: "hidden" }, children: [(0, react_jsx_runtime.jsx)("span", { style: { overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap", minWidth: 0, flex: "0 1 auto" }, children: model.name ?? model.id }), showProvider ? (0, react_jsx_runtime.jsx)("span", { style: { flex: "none", color: "var(--dsw-alias-label-tertiary)", fontSize: 11 }, children: group.name }) : null] }), (0, react_jsx_runtime.jsx)("span", { className: ModelSelect_module_css_default.check, children: selected ? (0, react_jsx_runtime.jsx)(IconCheckOutlineRegular, {}) : null })]
+			children: [(0, react_jsx_runtime.jsxs)("span", { className: ModelSelect_module_css_default.optionCopy, style: { display: "flex", flexDirection: "row", alignItems: "center", gap: 6, minWidth: 0, whiteSpace: "nowrap", overflow: "hidden" }, children: [(0, react_jsx_runtime.jsx)("span", { style: { overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap", minWidth: 0, flex: "0 1 auto" }, children: model.id })] }), (0, react_jsx_runtime.jsx)("span", { className: ModelSelect_module_css_default.check, children: selected ? (0, react_jsx_runtime.jsx)(IconCheckOutlineRegular, {}) : null })]
 		}, keyPrefix + group.id + "/" + model.id);
 	};
 	return (0, react_jsx_runtime.jsxs)("div", {
