@@ -286,13 +286,7 @@ function ModelSelect({ locked, available, directory, load, select, t }) {
 		select(selection).then(settleSelection);
 	};
 	const waiting = state.current === null && state.status === "loading";
-	const modelIdPrefix = (m) => {
-		const text = String(m?.id ?? "");
-		const at = text.indexOf("/");
-		return at > 0 ? text.slice(0, at) : "";
-	};
-	const modelLabelBase = waiting ? t("trigger.loading") : currentChoice?.model.name ?? (state.current === null ? t("trigger.fallback") : `${state.current.provider}/${state.current.model}`);
-	const modelLabel = modelLabelBase + (currentChoice === void 0 || modelIdPrefix(currentChoice.model) === "" ? "" : ` · ${modelIdPrefix(currentChoice.model)}`);
+	const modelLabel = waiting ? t("trigger.loading") : currentChoice?.model.name ?? (state.current === null ? t("trigger.fallback") : `${state.current.provider}/${state.current.model}`);
 	const triggerLabel = effortLabel === void 0 ? modelLabel : `${modelLabel} · ${effortLabel}`;
 	const triggerAria = waiting ? t("trigger.loading") : state.current === null ? t("trigger.selectAria") : effortLabel === void 0 ? t("trigger.aria", { model: modelLabel }) : t("trigger.ariaEffort", {
 		model: modelLabel,
@@ -346,14 +340,13 @@ function ModelSelect({ locked, available, directory, load, select, t }) {
 	};
 	const renderModelRow = (group, model, showProvider, keyPrefix = "", onHoverExtra = null) => {
 		const selected = state.current?.provider === group.id && state.current.model === model.id;
-		const prefix = modelIdPrefix(model);
 		return (0, react_jsx_runtime.jsxs)("button", {
 			ref: itemRef(), type: "button", role: "menuitemradio", "aria-checked": selected, className: clsx(ModelSelect_module_css_default.option, selected && ModelSelect_module_css_default.selected), title: model.name ?? model.id, disabled: busy, onMouseEnter: () => { if (!busy) { setHoverModelId(model.id); onHoverExtra?.(); } }, onFocus: () => { setHoverModelId(model.id); onHoverExtra?.(); }, onMouseDown: (event) => { event.preventDefault(); },
 			onClick: () => {
 				const reasoningEffort = reasoningEffortForModel(state.current, group.id, model);
 				choose({ provider: group.id, model: model.id, ...reasoningEffort === void 0 ? {} : { reasoningEffort } }, true);
 			},
-			children: [(0, react_jsx_runtime.jsxs)("span", { className: ModelSelect_module_css_default.optionCopy, style: { display: "flex", flexDirection: "row", alignItems: "center", gap: 6, minWidth: 0, whiteSpace: "nowrap", overflow: "hidden" }, children: [(0, react_jsx_runtime.jsx)("span", { style: { overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap", minWidth: 0, flex: "0 1 auto" }, children: model.name ?? model.id }), prefix === "" ? null : (0, react_jsx_runtime.jsx)("span", { style: { flex: "none", color: "var(--dsw-alias-label-caption)", fontSize: 11, lineHeight: "16px", opacity: 0.85 }, children: prefix }), showProvider ? (0, react_jsx_runtime.jsx)("span", { style: { flex: "none", color: "var(--dsw-alias-label-tertiary)", fontSize: 11 }, children: group.name }) : null] }), (0, react_jsx_runtime.jsx)("span", { className: ModelSelect_module_css_default.check, children: selected ? (0, react_jsx_runtime.jsx)(IconCheckOutlineRegular, {}) : null })]
+			children: [(0, react_jsx_runtime.jsxs)("span", { className: ModelSelect_module_css_default.optionCopy, style: { display: "flex", flexDirection: "row", alignItems: "center", gap: 6, minWidth: 0, whiteSpace: "nowrap", overflow: "hidden" }, children: [(0, react_jsx_runtime.jsx)("span", { style: { overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap", minWidth: 0, flex: "0 1 auto" }, children: model.name ?? model.id }), showProvider ? (0, react_jsx_runtime.jsx)("span", { style: { flex: "none", color: "var(--dsw-alias-label-tertiary)", fontSize: 11 }, children: group.name }) : null] }), (0, react_jsx_runtime.jsx)("span", { className: ModelSelect_module_css_default.check, children: selected ? (0, react_jsx_runtime.jsx)(IconCheckOutlineRegular, {}) : null })]
 		}, keyPrefix + group.id + "/" + model.id);
 	};
 	return (0, react_jsx_runtime.jsxs)("div", {
