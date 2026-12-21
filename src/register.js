@@ -57,7 +57,9 @@ const inject = [
 	"sessions",
 	"slots",
 	"remote",
-	"remote.session"
+	"remote.session",
+	"remote.llm",
+	"remote.settings"
 ];
 /**
 * Client plugin body: mount ModelDirectoryResolver, register the `model` dictionaries,
@@ -115,6 +117,57 @@ function apply(ctx) {
 			} catch {}
 			return false;
 		};
+		const modelMetaStore = (0, _deepseek_ai_dsh_client_store.createSnapshotStore)({});
+		let metaLoading = false;
+		const loadModelMeta = () => {
+			if (metaLoading) return;
+			const remote = ctx.remote;
+			if (remote === void 0) return;
+			metaLoading = true;
+			const settingsCall = typeof remote.settings?.describe === "function" ? remote.settings.describe() : Promise.resolve(null);
+			const providersCall = typeof remote.llm?.listProviders === "function" ? remote.llm.listProviders() : Promise.resolve(null);
+			const declaredCall = typeof remote.llm?.listConfigurableProviders === "function" ? remote.llm.listConfigurableProviders() : Promise.resolve(null);
+			Promise.all([settingsCall, providersCall, declaredCall]).then(async ([settingsRes, providersRes, declaredRes]) => {
+				const next = {};
+				const namespaces = settingsRes?.ok === true && Array.isArray(settingsRes.value?.namespaces) ? settingsRes.value.namespaces : [];
+				const piAi = namespaces.find((ns) => ns?.ns === "llm-pi-ai");
+				const piProviders = piAi?.value?.providers ?? {};
+				for (const [providerId, profile] of Object.entries(piProviders)) {
+					if (profile === null || typeof profile !== "object" || !Array.isArray(profile.models)) continue;
+					for (const model of profile.models) {
+						if (model === null || typeof model !== "object" || typeof model.id !== "string") continue;
+						next[providerId + "/" + model.id] = {
+							contextWindow: typeof model.contextWindow === "number" ? model.contextWindow : void 0,
+							vision: Array.isArray(model.input) ? model.input.includes("image") : void 0
+						};
+					}
+				}
+				const providers = providersRes?.ok === true && Array.isArray(providersRes.value) ? providersRes.value : [];
+				const declared = declaredRes?.ok === true && Array.isArray(declaredRes.value) ? declaredRes.value : [];
+				for (const entry of declared) {
+					const providerId = entry?.provider;
+					if (typeof providerId !== "string" || providerId === "" || piProviders[providerId] !== void 0) continue;
+					if (!providers.some((p) => p?.id === providerId)) continue;
+					const ns = entry.settingsNs;
+					if (typeof ns !== "string" || ns === "" || typeof remote.llm?.discoverModels !== "function") continue;
+					try {
+						const res = await remote.llm.discoverModels(ns, { provider: providerId });
+						if (res?.ok === true && Array.isArray(res.value)) {
+							for (const model of res.value) {
+								if (model === null || typeof model !== "object" || typeof model.id !== "string") continue;
+								next[providerId + "/" + model.id] = {
+									contextWindow: typeof model.contextWindow === "number" ? model.contextWindow : void 0,
+									vision: Array.isArray(model.inputModalities) ? model.inputModalities.includes("image") : void 0
+								};
+							}
+						}
+					} catch {}
+				}
+				modelMetaStore.set(next);
+			}).catch(() => {}).finally(() => { metaLoading = false; });
+		};
+		ctx.remote.$on?.("llm/adapters-updated", () => { metaLoading = false; loadModelMeta(); });
+		ctx.remote.$on?.("settings/document-updated", () => { metaLoading = false; loadModelMeta(); });
 		scope.slots.inject("conversation.input.model", () => scope.slots.register({
 			name: "conversation.input.model",
 			locale: NS,
@@ -125,6 +178,8 @@ function apply(ctx) {
 					available,
 					directory: directory.store,
 					openSettings: openModelSettings,
+					meta: modelMetaStore,
+					loadMeta: loadModelMeta,
 					load: () => {
 						if (available) directory.load().catch(() => {});
 					},

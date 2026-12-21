@@ -396,14 +396,20 @@ function clsx() {
 //#region \0dsh-css:/home/runner/work/deepseek-harness/deepseek-harness/packages/client/ui-model-selection/src/client/ModelSelect.module.css.mjs
 let css = "._7KE1Ra_root{min-width:0;position:relative}._7KE1Ra_trigger{min-width:0;max-width:min(360px,45cqw);height:28px;color:var(--dsw-alias-label-secondary);cursor:pointer;background:0 0;border:none;border-radius:24px;outline:none;align-items:center;gap:4px;padding:0 4px 0 8px;font-size:13px;font-weight:500;line-height:20px;display:flex}._7KE1Ra_trigger:hover:not(:disabled){background:var(--dsw-alias-interactive-bg-hover)}._7KE1Ra_trigger:focus-visible{box-shadow:0 0 0 2px var(--dsw-alias-border-l3)}._7KE1Ra_trigger:disabled{color:var(--dsw-alias-label-dimmed);cursor:default}._7KE1Ra_triggerLabel{text-overflow:ellipsis;white-space:nowrap;min-width:0;overflow:hidden}._7KE1Ra_triggerEffort{text-overflow:ellipsis;white-space:nowrap;min-width:0;color:var(--dsw-alias-label-caption);flex-shrink:1000;overflow:hidden}._7KE1Ra_triggerIcon{flex:none;display:none}@container (width<=360px){._7KE1Ra_triggerIcon{display:block}._7KE1Ra_triggerLabel,._7KE1Ra_triggerEffort{display:none}}._7KE1Ra_chevron{color:var(--dsw-alias-label-caption);flex:none;transition:transform .12s}._7KE1Ra_chevronOpen{transform:rotate(180deg)}._7KE1Ra_menu{z-index:1100;background:var(--dsw-alias-bg-layer-1);--dsw-elevation-stroke-color:var(--dsw-alias-border-l1);width:max-content;min-width:min(240px,100vw - 32px);max-width:min(420px,100vw - 32px);max-height:min(360px,100vh - 96px);box-shadow:var(--dsw-elevation-prominent);color:var(--dsw-alias-label-primary);--dsh-scrollbar-thumb:var(--dsw-alias-scrollbar-bg-l2);--dsh-scrollbar-thumb-hover:var(--dsw-alias-scrollbar-hover-l2);border:0;border-radius:20px;flex-direction:column;padding:4px;display:flex;position:fixed;overflow:hidden}._7KE1Ra_status,._7KE1Ra_empty{color:var(--dsw-alias-label-tertiary);padding:10px;font-size:13px;line-height:20px}._7KE1Ra_error,._7KE1Ra_warning{background:var(--dsw-alias-interactive-bg-hover-danger);color:var(--dsw-alias-state-error-primary);border-radius:8px;justify-content:space-between;align-items:flex-start;gap:8px;margin-bottom:4px;padding:7px 8px;font-size:12px;line-height:18px;display:flex}._7KE1Ra_warning{background:var(--dsw-alias-bg-module-platform);color:var(--dsw-alias-state-warn-label)}._7KE1Ra_retry{color:inherit;font:inherit;cursor:pointer;background:0 0;border:none;flex:none;padding:0;font-weight:600}._7KE1Ra_groups{min-height:0;overflow-y:auto}._7KE1Ra_group+._7KE1Ra_group{margin-top:4px}._7KE1Ra_groupTitle{z-index:1;background:var(--dsw-alias-bg-layer-1);color:var(--dsw-alias-label-tertiary);padding:5px 8px 3px;font-size:12px;font-weight:500;line-height:18px;position:sticky;top:0}._7KE1Ra_option{box-sizing:border-box;width:auto;min-width:100%;min-height:38px;color:inherit;text-align:left;cursor:pointer;background:0 0;border:none;border-radius:10px;outline:none;align-items:center;gap:8px;padding:6px 8px;display:flex}._7KE1Ra_option:hover:not(:disabled),._7KE1Ra_option:focus-visible{background:var(--dsw-alias-interactive-bg-hover)}._7KE1Ra_selected{background:0 0}._7KE1Ra_option:disabled{color:var(--dsw-alias-label-dimmed);cursor:default}._7KE1Ra_optionCopy{flex-direction:column;flex:1;min-width:0;display:flex}._7KE1Ra_modelName{color:inherit;text-overflow:ellipsis;white-space:nowrap;font-size:14px;font-weight:500;line-height:20px;overflow:hidden}._7KE1Ra_check{color:var(--dsw-alias-label-primary);flex:0 0 18px;place-items:center;display:grid}._7KE1Ra_cell{box-sizing:border-box;width:auto;min-width:100%;height:40px;color:var(--dsw-alias-label-primary);cursor:pointer;text-align:left;background:0 0;border:none;border-radius:10px;align-items:center;gap:8px;padding:0 10px;font-size:14px;line-height:22px;display:flex}._7KE1Ra_cell:hover{background:var(--dsw-alias-interactive-bg-hover)}._7KE1Ra_cellLabel{white-space:nowrap;flex:none}._7KE1Ra_cellValue{text-overflow:ellipsis;white-space:nowrap;text-align:right;min-width:0;color:var(--dsw-alias-label-tertiary);flex:auto;overflow:hidden}._7KE1Ra_cellChevron{color:var(--dsw-alias-label-tertiary);flex:none}";
 css += ".personal-model-gear{flex:none;display:inline-flex;align-items:center;justify-content:center;width:24px;height:24px;padding:0;border:none;border-radius:6px;background:transparent;color:var(--dsw-alias-label-tertiary);cursor:pointer;transition:transform .45s cubic-bezier(.34,1.56,.64,1),color .18s}.personal-model-gear:hover{transform:rotate(180deg);background:transparent;color:var(--dsw-alias-label-primary);animation:personal-model-gear-spin 1.4s linear .45s infinite}.personal-model-gear:active{transform:rotate(360deg) scale(.9)}.personal-model-gear:focus-visible{outline:2px solid var(--dsw-alias-border-l3);outline-offset:1px}@keyframes personal-model-gear-spin{to{transform:rotate(360deg)}}";
+css += ".personal-model-menu{padding:4px;border-radius:16px}.personal-model-searchbar{flex:none;display:flex;align-items:center;gap:8px;height:38px;box-sizing:border-box;padding:0 6px 0 10px;margin:0 -4px 0;border-bottom:1px solid var(--dsw-alias-border-l1);color:var(--dsw-alias-label-tertiary)}.personal-model-searchbar svg{flex:none}.personal-model-search-input{flex:1 1 auto;min-width:0;height:100%;box-sizing:border-box;background:transparent;border:0;outline:none;color:var(--dsw-alias-label-primary);font-size:13px;padding:0}.personal-model-search-input::placeholder{color:var(--dsw-alias-label-tertiary)}.personal-model-body{display:flex;flex:1 1 auto;min-height:0;height:276px}.personal-model-rail{flex:none;width:118px;box-sizing:border-box;display:flex;flex-direction:column;gap:2px;padding:6px 6px 6px 0;border-right:1px solid var(--dsw-alias-border-l1);overflow-y:auto;overflow-x:hidden}.personal-model-rail::-webkit-scrollbar{width:0}.personal-model-rail-item{position:relative;flex:none;display:flex;align-items:center;gap:6px;height:28px;width:100%;min-width:0;padding:0 8px;border:0;border-radius:4px;background:transparent;color:var(--dsw-alias-label-tertiary);font-size:12px;line-height:18px;text-align:left;cursor:pointer}.personal-model-rail-item:hover,.personal-model-rail-item:focus-visible{background:var(--dsw-alias-interactive-bg-hover);color:var(--dsw-alias-label-primary)}.personal-model-rail-item.active{color:var(--dsw-alias-label-primary);font-weight:500}.personal-model-rail-item.active::before{content:\"\";position:absolute;left:0;top:8px;width:2px;height:12px;border-radius:999px;background:var(--dsw-alias-label-primary)}.personal-model-rail-label{flex:1 1 auto;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.personal-model-rail-count{flex:none;font-size:11px;color:var(--dsw-alias-label-tertiary);opacity:.75;font-variant-numeric:tabular-nums}.personal-model-list{flex:1 1 auto;min-width:0;min-height:0;overflow-y:auto;overflow-x:hidden;padding:4px 2px 4px 6px}.personal-model-row{display:flex;align-items:center;gap:8px;width:100%;height:30px;box-sizing:border-box;padding:0 8px;border:0;border-radius:4px;background:transparent;color:var(--dsw-alias-label-primary);font-size:12px;line-height:18px;text-align:left;cursor:pointer}.personal-model-row:hover:not(:disabled),.personal-model-row:focus-visible{background:var(--dsw-alias-interactive-bg-hover)}.personal-model-row.selected .personal-model-row-name{font-weight:600}.personal-model-row:disabled{opacity:.5;cursor:default}.personal-model-row-name{flex:0 1 auto;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;color:var(--dsw-alias-label-primary)}.personal-model-row-meta{flex:none;display:inline-flex;align-items:center;gap:4px;margin-left:auto;color:var(--dsw-alias-label-tertiary)}.personal-model-row-badge{display:inline-flex;align-items:center;color:var(--dsw-alias-label-tertiary)}.personal-model-row-ctx{font-size:11px;line-height:16px;color:var(--dsw-alias-label-tertiary);font-variant-numeric:tabular-nums;white-space:nowrap}.personal-model-row-check{display:inline-flex;align-items:center;color:var(--dsw-alias-label-primary)}.personal-model-empty{padding:10px 6px;color:var(--dsw-alias-label-tertiary);font-size:12px}.personal-model-reasoning{flex:none;display:flex;align-items:center;gap:10px;height:46px;box-sizing:border-box;padding:0 4px 0 10px;margin:0 -4px;border-top:1px solid var(--dsw-alias-border-l1)}.personal-model-reasoning-label{flex:none;color:var(--dsw-alias-label-secondary);font-size:12px}.personal-model-reasoning-empty{color:var(--dsw-alias-label-tertiary);font-size:12px}.personal-model-segment{flex:1 1 auto;display:flex;align-items:center;gap:2px;min-width:0;padding:2px;border-radius:8px;background:color-mix(in srgb,var(--dsw-alias-label-primary) 6%,transparent)}.personal-model-segment button{flex:1 1 0;min-width:0;height:26px;padding:0 4px;border:0;border-radius:6px;background:transparent;color:var(--dsw-alias-label-tertiary);font-size:12px;line-height:26px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;cursor:pointer}.personal-model-segment button:hover:not(:disabled){color:var(--dsw-alias-label-primary)}.personal-model-segment button.active{background:var(--dsw-alias-interactive-bg-active);color:var(--dsw-alias-label-primary);font-weight:500}.personal-model-segment button:disabled{opacity:.5;cursor:default}";
 css += ".personal-model-columns button{min-height:30px;padding:4px 6px;gap:3px!important;width:100%;min-width:0;border-radius:6px;font-size:12px;line-height:20px}.personal-model-columns button span{font-size:12px}.personal-model-columns button:hover,.personal-model-columns button:focus-visible{background:var(--dsw-alias-interactive-bg-hover)}.personal-model-columns ._7KE1Ra_check{flex-basis:14px}.personal-model-columns ._7KE1Ra_selected{background:var(--dsw-alias-interactive-bg-hover)}";
 const tagId = "dsh-personal-model-picker/ModelSelect.module.css";
-if (typeof document !== "undefined" && document.querySelector("style[data-plugin-css=" + JSON.stringify(tagId) + "]") === null) {
-	const tag = document.createElement("style");
-	tag.dataset.plugin = "dsh-personal-model-picker";
-	tag.dataset.pluginCss = tagId;
-	tag.textContent = css;
-	document.head.appendChild(tag);
+if (typeof document !== "undefined") {
+	const existing = document.querySelector("style[data-plugin-css=" + JSON.stringify(tagId) + "]");
+	if (existing !== null) {
+		existing.textContent = css;
+	} else {
+		const tag = document.createElement("style");
+		tag.dataset.plugin = "dsh-personal-model-picker";
+		tag.dataset.pluginCss = tagId;
+		tag.textContent = css;
+		document.head.appendChild(tag);
+	}
 }
 var ModelSelect_module_css_default = {
 	"cell": "_7KE1Ra_cell",
@@ -469,7 +475,11 @@ const IconChevronRightOutlineRegular = iconOrNull(_deepseek_ai_dsh_client_ui_pri
 const IconCheckOutlineRegular = iconOrNull(_deepseek_ai_dsh_client_ui_primitives.IconCheckOutlineRegular);
 const IconWarningOutlineRegular = iconOrNull(_deepseek_ai_dsh_client_ui_primitives.IconWarningOutlineRegular);
 const IconSettingsOutlineRegular = iconOrNull(_deepseek_ai_dsh_client_ui_primitives.IconSettingsOutlineRegular);
+const IconSearchOutlineRegular = iconOrNull(_deepseek_ai_dsh_client_ui_primitives.IconSearchOutlineRegular);
+const IconSparkleRegular = iconOrNull(_deepseek_ai_dsh_client_ui_primitives.IconSparkleRegular);
+const IconEyeOutlineRegular = iconOrNull(_deepseek_ai_dsh_client_ui_primitives.IconEyeOutlineRegular);
 const Toast = iconOrNull(_deepseek_ai_dsh_client_ui_primitives.Toast);
+const EMPTY_MODEL_META = { getSnapshot: () => ({}), subscribe: () => () => {} };
 /** Unplaced portal card: hidden but laid out at a fixed origin so offsetWidth/offsetHeight are real (Menu primitive's measure pass). */
 const MEASURE_STYLE = {
 	visibility: "hidden",
@@ -486,7 +496,7 @@ const MEASURE_STYLE = {
 * column + the card's own padding) removes the loop: hovering a provider only
 * swaps the right column's contents, which scroll.
 */
-const MODEL_PANE_HEIGHT = 348;
+const MODEL_PANE_HEIGHT = 368;
 /** 最近使用：本浏览器里最近点选过的模型（provider + model），仅用于在模型列顶部置顶。 */
 const RECENT_KEY = "dsh-personal-model-picker.recent";
 const RECENT_LIMIT = 8;
@@ -500,6 +510,13 @@ const readRecentModels = () => {
 		return [];
 	}
 };
+const formatContextWindow = (value) => {
+	if (typeof value !== "number" || !Number.isFinite(value) || value <= 0) return "";
+	if (value < 1000) return String(value);
+	const trim = (text) => text.includes(".") ? text.replace(/0+$/, "").replace(/\.$/, "") : text;
+	const k = value / 1000;
+	return Number(k.toFixed(1)) < 1000 ? trim(k.toFixed(1)) + "K" : trim((value / 1e6).toFixed(2)) + "M";
+};
 const rememberRecentModel = (selection) => {
 	try {
 		const next = [{ provider: selection.provider, model: selection.model }, ...readRecentModels().filter((entry) => entry.provider !== selection.provider || entry.model !== selection.model)];
@@ -512,12 +529,14 @@ const rememberRecentModel = (selection) => {
 * store/verbs) + the standard locale seat.
 * @returns the trigger and, while open, the two-level menu.
 */
-function ModelSelect({ locked, available, directory, load, select, openSettings, t }) {
+function ModelSelect({ locked, available, directory, load, select, openSettings, meta, loadMeta, t }) {
 	const effortDisplayName = (value) => {
 		const key = EFFORT_LABEL_KEYS[String(value).toLowerCase()];
 		return key === void 0 ? value : t(key);
 	};
 	const state = (0, react.useSyncExternalStore)((fn) => directory.subscribe(fn), () => directory.getSnapshot());
+	const metaStore = meta ?? EMPTY_MODEL_META;
+	const modelMeta = (0, react.useSyncExternalStore)((fn) => metaStore.subscribe(fn), () => metaStore.getSnapshot());
 	const [open, setOpen] = (0, react.useState)(false);
 	const [pane, setPane] = (0, react.useState)("root");
 	const lastActionRef = (0, react.useRef)("load");
@@ -589,7 +608,7 @@ function ModelSelect({ locked, available, directory, load, select, openSettings,
 			// The provider column has to show names in full, so the card may grow past the trigger
 			// area: at least 380px (a ~150px provider column once the 40% split applies), capped by
 			// the viewport. Names longer than the column wrap instead of ellipsizing.
-			const width = Math.min(Math.max(anchor?.width ?? 320, 420), window.innerWidth - MARGIN * 2, 560);
+			const width = Math.min(Math.max(anchor?.width ?? 320, 440), window.innerWidth - MARGIN * 2, 560);
 			// Measure after applying the constrained width; both columns share this card.
 			if (menuRef.current && modelPane) {
 				menuRef.current.style.width = `${width}px`;
@@ -607,7 +626,7 @@ function ModelSelect({ locked, available, directory, load, select, openSettings,
 				// width above is the real ceiling; otherwise the provider column silently shrinks.
 				maxWidth: modelPane ? placement.width : undefined,
 				height: modelPane ? placement.height : undefined,
-				maxHeight: placement.height, borderRadius: 12
+				maxHeight: placement.height, borderRadius: 16
 			});
 		};
 		place();
@@ -627,6 +646,7 @@ function ModelSelect({ locked, available, directory, load, select, openSettings,
 		setHoverModelId(null);
 		setQuery("");
 		setRecent(readRecentModels());
+		loadMeta?.();
 		setPane("model");
 		setOpen(true);
 		reload();
@@ -777,15 +797,25 @@ function ModelSelect({ locked, available, directory, load, select, openSettings,
 	};
 	const renderModelRow = (group, model, showProvider, keyPrefix = "", onHoverExtra = null) => {
 		const selected = state.current?.provider === group.id && state.current.model === model.id;
+		const info = modelMeta?.[group.id + "/" + model.id] ?? modelMeta?.[model.id];
+		const contextText = formatContextWindow(info?.contextWindow);
 		return (0, react_jsx_runtime.jsxs)("button", {
-			ref: itemRef(), type: "button", role: "menuitemradio", "aria-checked": selected, className: clsx(ModelSelect_module_css_default.option, selected && ModelSelect_module_css_default.selected), title: model.name ?? model.id, disabled: busy, onMouseEnter: () => { if (!busy) { setHoverModelId(model.id); onHoverExtra?.(); } }, onFocus: () => { setHoverModelId(model.id); onHoverExtra?.(); }, onMouseDown: (event) => { event.preventDefault(); },
+			ref: itemRef(), type: "button", role: "menuitemradio", "aria-checked": selected, className: clsx("personal-model-row", selected && "selected"), title: model.name ?? model.id, disabled: busy, onMouseEnter: () => { if (!busy) { setHoverModelId(model.id); onHoverExtra?.(); } }, onFocus: () => { setHoverModelId(model.id); onHoverExtra?.(); }, onMouseDown: (event) => { event.preventDefault(); },
 			onClick: () => {
 				const reasoningEffort = reasoningEffortForModel(state.current, group.id, model);
 				choose({ provider: group.id, model: model.id, ...reasoningEffort === void 0 ? {} : { reasoningEffort } }, true);
 			},
-			children: [(0, react_jsx_runtime.jsxs)("span", { className: ModelSelect_module_css_default.optionCopy, style: { display: "flex", flexDirection: "row", alignItems: "center", gap: 6, minWidth: 0, whiteSpace: "nowrap", overflow: "hidden" }, children: [(0, react_jsx_runtime.jsx)("span", { style: { overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap", minWidth: 0, flex: "0 1 auto" }, children: model.id })] }), (0, react_jsx_runtime.jsx)("span", { className: ModelSelect_module_css_default.check, children: selected ? (0, react_jsx_runtime.jsx)(IconCheckOutlineRegular, {}) : null })]
+			children: [
+				(0, react_jsx_runtime.jsx)("span", { className: "personal-model-row-name", children: model.id }),
+				(0, react_jsx_runtime.jsxs)("span", { className: "personal-model-row-meta", children: [
+					model.reasoning !== void 0 ? (0, react_jsx_runtime.jsx)("span", { className: "personal-model-row-badge", title: t("menu.reasoningBadge"), "aria-label": t("menu.reasoningBadge"), role: "img", children: (0, react_jsx_runtime.jsx)(IconSparkleRegular, { size: 12 }) }) : null,
+					info?.vision === true ? (0, react_jsx_runtime.jsx)("span", { className: "personal-model-row-badge", title: t("menu.vision"), "aria-label": t("menu.vision"), role: "img", children: (0, react_jsx_runtime.jsx)(IconEyeOutlineRegular, { size: 12 }) }) : null,
+					contextText === "" ? null : (0, react_jsx_runtime.jsx)("span", { className: "personal-model-row-ctx", title: t("menu.context"), children: contextText }),
+					selected ? (0, react_jsx_runtime.jsx)("span", { className: "personal-model-row-check", children: (0, react_jsx_runtime.jsx)(IconCheckOutlineRegular, {}) }) : null
+				] })
+			]
 		}, keyPrefix + group.id + "/" + model.id);
-	};
+	};;
 	return (0, react_jsx_runtime.jsxs)("div", {
 		ref: rootRef,
 		className: ModelSelect_module_css_default.root,
@@ -822,7 +852,7 @@ function ModelSelect({ locked, available, directory, load, select, openSettings,
 			open && (0, react_dom.createPortal)((0, react_jsx_runtime.jsxs)("div", {
 				ref: menuRef,
 				id: `${id}-menu`,
-				className: ModelSelect_module_css_default.menu,
+				className: clsx(ModelSelect_module_css_default.menu, "personal-model-menu"),
 				style: menuPos ?? MEASURE_STYLE,
 				role: "menu",
 				"aria-label": t("menu.aria"),
@@ -867,55 +897,40 @@ function ModelSelect({ locked, available, directory, load, select, openSettings,
 							(0, react_jsx_runtime.jsx)(IconChevronRightOutlineRegular, { className: ModelSelect_module_css_default.cellChevron })
 						]
 					})] }),
-					pane.startsWith("model") && (0, react_jsx_runtime.jsxs)("div", { style: { flex: "none", display: "flex", alignItems: "center", gap: 2, padding: "2px 6px 4px", borderBottom: "1px solid var(--dsw-alias-border-l1)", marginBottom: 2 }, children: [(0, react_jsx_runtime.jsx)("input", { type: "text", value: query, placeholder: "\u641C\u7D22\u6A21\u578B\u540D\u79F0\u3001ID \u6216\u4F9B\u5E94\u5546\u2026", "aria-label": "\u641C\u7D22\u6A21\u578B", onChange: (event) => setQuery(event.target.value), style: { flex: "1 1 auto", minWidth: 0, boxSizing: "border-box", height: 22, background: "transparent", border: "none", borderRadius: 0, color: "var(--dsw-alias-label-primary)", fontSize: 12, padding: "0 6px", outline: "none" } }), (0, react_jsx_runtime.jsx)("button", { type: "button", className: "personal-model-gear", title: t("menu.settings"), "aria-label": t("menu.settings"), onClick: (event) => { event.preventDefault(); event.stopPropagation(); close(); openSettings?.(); }, children: (0, react_jsx_runtime.jsx)(IconSettingsOutlineRegular, { size: 14 }) })] }),
-					pane.startsWith("model") && (0, react_jsx_runtime.jsxs)("div", {
-						className: "personal-model-columns",
-						style: { display: "grid", gridTemplateColumns: "minmax(0, 40%) minmax(0, 1fr)", gridTemplateRows: "32px minmax(0, 1fr) auto", width: "100%", flex: "1 1 auto", minHeight: 0, overflow: "hidden" },
-						children: [
-							(0, react_jsx_runtime.jsxs)("div", {
-								style: { gridColumn: 1, gridRow: "1 / 3", display: "flex", flexDirection: "column", minWidth: 0, minHeight: 0, overflow: "hidden", padding: "0 3px 2px 0" },
-								children: [
-									(0, react_jsx_runtime.jsx)("div", { style: { flex: "none", padding: "4px 6px 2px", fontSize: 12, color: "var(--dsw-alias-label-secondary)", fontWeight: 600 }, children: t("menu.provider") }),
-									(0, react_jsx_runtime.jsxs)("div", {
-										style: { flex: "1 1 auto", minHeight: 0, overflowY: "auto", overflowX: "hidden" },
-										children: [
-									state.groups.map((group) => {
-										const providerSelected = state.current?.provider === group.id;
-										const providerActive = group.id === activeProviderId;
-										return (0, react_jsx_runtime.jsxs)("button", {
-											ref: itemRef(), title: group.name, type: "button", role: "menuitemradio", "aria-checked": providerSelected,
-											className: clsx(ModelSelect_module_css_default.option, providerActive && ModelSelect_module_css_default.selected),
-											style: { width: "100%", textAlign: "left", display: "flex", alignItems: "center", gap: 8 },
-											onMouseEnter: () => { setHoverModelId(null); schedulePane(`model:${group.id}`); }, onFocus: () => { setHoverModelId(null); setPane(`model:${group.id}`); }, onClick: () => { setHoverModelId(null); setPane(`model:${group.id}`); },
-											children: [(0, react_jsx_runtime.jsx)("span", { className: ModelSelect_module_css_default.optionCopy, style: { minWidth: 0 }, children: (0, react_jsx_runtime.jsx)("span", { className: ModelSelect_module_css_default.modelName, style: { whiteSpace: "normal", overflowWrap: "anywhere", textOverflow: "clip", lineHeight: "18px" }, children: group.name }) }), providerSelected && (0, react_jsx_runtime.jsx)("span", { className: ModelSelect_module_css_default.check, children: (0, react_jsx_runtime.jsx)(IconCheckOutlineRegular, {}) })]
-										}, group.id);
-									}),
-									state.failures.map((failure) => (0, react_jsx_runtime.jsx)("div", { className: ModelSelect_module_css_default.warning, children: t("warning.groupLoad", { name: failure.name, message: failure.message }) }, failure.id)),
-										(0, react_jsx_runtime.jsx)("div", { style: { flex: "none", height: 1, background: "var(--dsw-alias-border-l1)", margin: "4px 6px 2px" } }),
-										(0, react_jsx_runtime.jsxs)("button", {
-											ref: itemRef(), type: "button", role: "menuitemradio", "aria-checked": recentPane,
-											className: clsx(ModelSelect_module_css_default.option, recentPane && ModelSelect_module_css_default.selected),
-											style: { width: "100%", textAlign: "left", display: "flex", alignItems: "center", gap: 8 },
-											onMouseEnter: () => { setHoverModelId(null); schedulePane("model:recent"); }, onFocus: () => { setHoverModelId(null); setPane("model:recent"); }, onClick: () => { setHoverModelId(null); setPane("model:recent"); },
-											children: [(0, react_jsx_runtime.jsx)("span", { className: ModelSelect_module_css_default.optionCopy, style: { minWidth: 0 }, children: (0, react_jsx_runtime.jsx)("span", { className: ModelSelect_module_css_default.modelName, style: { whiteSpace: "normal", overflowWrap: "anywhere", textOverflow: "clip", lineHeight: "18px" }, children: t("menu.recent") }) }), recentEntries.length > 0 ? (0, react_jsx_runtime.jsx)("span", { className: ModelSelect_module_css_default.check, style: { color: "var(--dsw-alias-label-tertiary)" }, children: (0, react_jsx_runtime.jsx)("span", { style: { fontSize: 11, lineHeight: "16px" }, children: String(recentEntries.length) }) }) : null]
-										}, "recent-group")
-										]
-									})
-								]
-							}),
-							activeGroup !== void 0 && (0, react_jsx_runtime.jsxs)("div", {
-								key: activeGroup.id,
-								style: { gridColumn: 2, gridRow: "1 / 3", minWidth: 0, minHeight: 0, overflowY: "auto", overflowX: "hidden", padding: "0 0 2px 4px", borderLeft: "1px solid var(--dsw-alias-border-l1)" },
-								children: [(0, react_jsx_runtime.jsx)("div", { style: { position: "sticky", top: 0, background: "var(--dsw-alias-bg-layer-1)", padding: "4px 6px", height: 32, boxSizing: "border-box", color: "var(--dsw-alias-label-secondary)", fontSize: 12, fontWeight: 600 }, children: t("menu.model") }), modelQuery !== "" ? (searchMatches.length === 0 ? (0, react_jsx_runtime.jsx)("div", { style: { padding: "10px 6px", color: "var(--dsw-alias-label-tertiary)", fontSize: 12 }, children: "\u65E0\u5339\u914D\u6A21\u578B" }) : searchMatches.map((entry) => renderModelRow(entry.group, entry.model, true))) : activeGroup.models.map((model) => renderModelRow(activeGroup, model, false))]
-							}),
-							recentPane && (0, react_jsx_runtime.jsxs)("div", {
-								key: "recent",
-								style: { gridColumn: 2, gridRow: "1 / 3", minWidth: 0, minHeight: 0, overflowY: "auto", overflowX: "hidden", padding: "0 0 2px 4px", borderLeft: "1px solid var(--dsw-alias-border-l1)" },
-								children: [(0, react_jsx_runtime.jsx)("div", { style: { position: "sticky", top: 0, background: "var(--dsw-alias-bg-layer-1)", padding: "4px 6px", height: 32, boxSizing: "border-box", color: "var(--dsw-alias-label-secondary)", fontSize: 12, fontWeight: 600 }, children: t("menu.recent") }), recentEntries.length === 0 ? (0, react_jsx_runtime.jsx)("div", { style: { padding: "10px 6px", color: "var(--dsw-alias-label-tertiary)", fontSize: 12 }, children: "\u6682\u65E0\u6700\u8FD1\u4F7F\u7528" }) : recentEntries.map((entry) => renderModelRow(entry.group, entry.model, true, "recent/"))]
-							}),
-							footerModel !== void 0 && (0, react_jsx_runtime.jsxs)("div", { style: { gridColumn: "1 / 3", gridRow: 3, display: "flex", alignItems: "center", gap: 6, flexWrap: "wrap", padding: "6px 6px 4px", borderTop: "1px solid var(--dsw-alias-border-l1)", minWidth: 0 }, children: [(0, react_jsx_runtime.jsx)("span", { style: { flex: "none", color: "var(--dsw-alias-label-secondary)", fontSize: 12, marginRight: 2 }, children: t("menu.effort") }), footerEfforts.length === 0 ? (0, react_jsx_runtime.jsx)("span", { style: { color: "var(--dsw-alias-label-tertiary)", fontSize: 12 }, children: t("effort.providerDefault") }) : footerEfforts.map((level) => (0, react_jsx_runtime.jsx)("button", { type: "button", disabled: busy, role: "menuitemradio", "aria-checked": footerActiveEffort === level.effort, onClick: () => { chooseFooterEffort(level.effort); }, style: { flex: "none", width: "auto", minHeight: 0, border: footerActiveEffort === level.effort ? "1px solid var(--dsw-alias-border-l3)" : "1px solid var(--dsw-alias-border-l1)", background: footerActiveEffort === level.effort ? "var(--dsw-alias-interactive-bg-hover)" : "transparent", color: footerActiveEffort === level.effort ? "var(--dsw-alias-label-primary)" : "var(--dsw-alias-label-secondary)", borderRadius: 999, padding: "2px 10px", fontSize: 12, lineHeight: "18px", cursor: busy ? "default" : "pointer", fontWeight: footerActiveEffort === level.effort ? 600 : 500 }, children: level.label }, level.key))] })
-						]
-					}),
+					pane.startsWith("model") && (0, react_jsx_runtime.jsxs)(react_jsx_runtime.Fragment, { children: [
+						(0, react_jsx_runtime.jsxs)("div", { className: "personal-model-searchbar", children: [
+							(0, react_jsx_runtime.jsx)(IconSearchOutlineRegular, { size: 14 }),
+							(0, react_jsx_runtime.jsx)("input", { className: "personal-model-search-input", type: "text", value: query, placeholder: t("menu.search"), "aria-label": t("menu.search"), onChange: (event) => setQuery(event.target.value) }),
+							(0, react_jsx_runtime.jsx)("button", { type: "button", className: "personal-model-gear", title: t("menu.settings"), "aria-label": t("menu.settings"), onClick: (event) => { event.preventDefault(); event.stopPropagation(); close(); openSettings?.(); }, children: (0, react_jsx_runtime.jsx)(IconSettingsOutlineRegular, { size: 14 }) })
+						] }),
+						(0, react_jsx_runtime.jsxs)("div", { className: "personal-model-body", children: [
+							(0, react_jsx_runtime.jsxs)("div", { className: "personal-model-rail", role: "group", "aria-label": t("menu.provider"), children: [
+								(0, react_jsx_runtime.jsxs)("button", {
+									ref: itemRef(), type: "button", role: "menuitemradio", "aria-checked": recentPane,
+									className: clsx("personal-model-rail-item", recentPane && "active"),
+									onMouseEnter: () => { setHoverModelId(null); schedulePane("model:recent"); }, onFocus: () => { setHoverModelId(null); setPane("model:recent"); }, onClick: () => { setHoverModelId(null); setPane("model:recent"); },
+									title: t("menu.recent"),
+									children: [(0, react_jsx_runtime.jsx)("span", { className: "personal-model-rail-label", children: t("menu.recent") }), (0, react_jsx_runtime.jsx)("span", { className: "personal-model-rail-count", children: String(recentEntries.length) })]
+								}, "recent-group"),
+								state.groups.map((group) => {
+									const providerActive = group.id === activeProviderId;
+									return (0, react_jsx_runtime.jsxs)("button", {
+										ref: itemRef(), type: "button", role: "menuitemradio", "aria-checked": state.current?.provider === group.id,
+										className: clsx("personal-model-rail-item", providerActive && "active"),
+										onMouseEnter: () => { setHoverModelId(null); schedulePane(`model:${group.id}`); }, onFocus: () => { setHoverModelId(null); setPane(`model:${group.id}`); }, onClick: () => { setHoverModelId(null); setPane(`model:${group.id}`); },
+										title: group.name,
+										children: [(0, react_jsx_runtime.jsx)("span", { className: "personal-model-rail-label", children: group.name }), (0, react_jsx_runtime.jsx)("span", { className: "personal-model-rail-count", children: String(group.models.length) })]
+									}, group.id);
+								}),
+								state.failures.map((failure) => (0, react_jsx_runtime.jsx)("div", { className: ModelSelect_module_css_default.warning, children: t("warning.groupLoad", { name: failure.name, message: failure.message }) }, failure.id))
+							] }),
+							(0, react_jsx_runtime.jsx)("div", { className: "personal-model-list", children: modelQuery !== "" ? (searchMatches.length === 0 ? (0, react_jsx_runtime.jsx)("div", { className: "personal-model-empty", children: t("menu.noMatch") }) : searchMatches.map((entry) => renderModelRow(entry.group, entry.model, true))) : recentPane ? (recentEntries.length === 0 ? (0, react_jsx_runtime.jsx)("div", { className: "personal-model-empty", children: t("menu.noRecent") }) : recentEntries.map((entry) => renderModelRow(entry.group, entry.model, true, "recent/"))) : activeGroup !== void 0 ? activeGroup.models.map((model) => renderModelRow(activeGroup, model, false)) : (0, react_jsx_runtime.jsx)("div", { className: "personal-model-empty", children: t("menu.noMatch") }) })
+						] }),
+						footerModel !== void 0 && (0, react_jsx_runtime.jsxs)("div", { className: "personal-model-reasoning", children: [
+							(0, react_jsx_runtime.jsx)("span", { className: "personal-model-reasoning-label", children: t("menu.reasoningShort") }),
+							footerEfforts.length === 0 ? (0, react_jsx_runtime.jsx)("span", { className: "personal-model-reasoning-empty", children: t("effort.providerDefault") }) : (0, react_jsx_runtime.jsx)("div", { className: "personal-model-segment", role: "group", "aria-label": t("menu.effort"), children: footerEfforts.map((level) => (0, react_jsx_runtime.jsx)("button", { type: "button", disabled: busy, role: "menuitemradio", "aria-checked": footerActiveEffort === level.effort, className: footerActiveEffort === level.effort ? "active" : void 0, title: level.label, onClick: () => { chooseFooterEffort(level.effort); }, children: level.effort === void 0 ? "omit" : level.effort }, level.key)) })
+						] })
+					] }),
 					pane === "effort" && (0, react_jsx_runtime.jsxs)(react_jsx_runtime.Fragment, { children: [state.error !== null && lastActionRef.current === "load" && (0, react_jsx_runtime.jsxs)("div", {
 						className: ModelSelect_module_css_default.error,
 						children: [(0, react_jsx_runtime.jsx)("span", { children: t("error.action", { message: state.error }) }), (0, react_jsx_runtime.jsx)("button", {
@@ -989,6 +1004,13 @@ const zh = {
 	"menu.model": "模型",
 	"menu.recent": "最近使用",
 	"menu.settings": "打开模型设置",
+	"menu.search": "搜索模型",
+	"menu.vision": "视觉",
+	"menu.reasoningBadge": "推理",
+	"menu.context": "上下文窗口",
+	"menu.noMatch": "没有匹配的模型",
+	"menu.noRecent": "暂无最近使用",
+	"menu.reasoningShort": "推理",
 	"effort.placeholder": "标准",
 	"effort.prefix": "推理等级：",
 	"menu.effort": "推理等级",
@@ -1024,6 +1046,13 @@ const en = {
 	"menu.model": "Model",
 	"menu.recent": "Recently used",
 	"menu.settings": "Open model settings",
+	"menu.search": "Search models",
+	"menu.vision": "Vision",
+	"menu.reasoningBadge": "Reasoning",
+	"menu.context": "Context window",
+	"menu.noMatch": "No matching models",
+	"menu.noRecent": "No recent models",
+	"menu.reasoningShort": "Reasoning",
 	"effort.placeholder": "Standard",
 	"effort.prefix": "Effort: ",
 	"menu.effort": "Effort",
@@ -1104,7 +1133,9 @@ const inject = [
 	"sessions",
 	"slots",
 	"remote",
-	"remote.session"
+	"remote.session",
+	"remote.llm",
+	"remote.settings"
 ];
 /**
 * Client plugin body: mount ModelDirectoryResolver, register the `model` dictionaries,
@@ -1162,6 +1193,57 @@ function apply(ctx) {
 			} catch {}
 			return false;
 		};
+		const modelMetaStore = (0, _deepseek_ai_dsh_client_store.createSnapshotStore)({});
+		let metaLoading = false;
+		const loadModelMeta = () => {
+			if (metaLoading) return;
+			const remote = ctx.remote;
+			if (remote === void 0) return;
+			metaLoading = true;
+			const settingsCall = typeof remote.settings?.describe === "function" ? remote.settings.describe() : Promise.resolve(null);
+			const providersCall = typeof remote.llm?.listProviders === "function" ? remote.llm.listProviders() : Promise.resolve(null);
+			const declaredCall = typeof remote.llm?.listConfigurableProviders === "function" ? remote.llm.listConfigurableProviders() : Promise.resolve(null);
+			Promise.all([settingsCall, providersCall, declaredCall]).then(async ([settingsRes, providersRes, declaredRes]) => {
+				const next = {};
+				const namespaces = settingsRes?.ok === true && Array.isArray(settingsRes.value?.namespaces) ? settingsRes.value.namespaces : [];
+				const piAi = namespaces.find((ns) => ns?.ns === "llm-pi-ai");
+				const piProviders = piAi?.value?.providers ?? {};
+				for (const [providerId, profile] of Object.entries(piProviders)) {
+					if (profile === null || typeof profile !== "object" || !Array.isArray(profile.models)) continue;
+					for (const model of profile.models) {
+						if (model === null || typeof model !== "object" || typeof model.id !== "string") continue;
+						next[providerId + "/" + model.id] = {
+							contextWindow: typeof model.contextWindow === "number" ? model.contextWindow : void 0,
+							vision: Array.isArray(model.input) ? model.input.includes("image") : void 0
+						};
+					}
+				}
+				const providers = providersRes?.ok === true && Array.isArray(providersRes.value) ? providersRes.value : [];
+				const declared = declaredRes?.ok === true && Array.isArray(declaredRes.value) ? declaredRes.value : [];
+				for (const entry of declared) {
+					const providerId = entry?.provider;
+					if (typeof providerId !== "string" || providerId === "" || piProviders[providerId] !== void 0) continue;
+					if (!providers.some((p) => p?.id === providerId)) continue;
+					const ns = entry.settingsNs;
+					if (typeof ns !== "string" || ns === "" || typeof remote.llm?.discoverModels !== "function") continue;
+					try {
+						const res = await remote.llm.discoverModels(ns, { provider: providerId });
+						if (res?.ok === true && Array.isArray(res.value)) {
+							for (const model of res.value) {
+								if (model === null || typeof model !== "object" || typeof model.id !== "string") continue;
+								next[providerId + "/" + model.id] = {
+									contextWindow: typeof model.contextWindow === "number" ? model.contextWindow : void 0,
+									vision: Array.isArray(model.inputModalities) ? model.inputModalities.includes("image") : void 0
+								};
+							}
+						}
+					} catch {}
+				}
+				modelMetaStore.set(next);
+			}).catch(() => {}).finally(() => { metaLoading = false; });
+		};
+		ctx.remote.$on?.("llm/adapters-updated", () => { metaLoading = false; loadModelMeta(); });
+		ctx.remote.$on?.("settings/document-updated", () => { metaLoading = false; loadModelMeta(); });
 		scope.slots.inject("conversation.input.model", () => scope.slots.register({
 			name: "conversation.input.model",
 			locale: NS,
@@ -1172,6 +1254,8 @@ function apply(ctx) {
 					available,
 					directory: directory.store,
 					openSettings: openModelSettings,
+					meta: modelMetaStore,
+					loadMeta: loadModelMeta,
 					load: () => {
 						if (available) directory.load().catch(() => {});
 					},

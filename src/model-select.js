@@ -33,7 +33,11 @@ const IconChevronRightOutlineRegular = iconOrNull(_deepseek_ai_dsh_client_ui_pri
 const IconCheckOutlineRegular = iconOrNull(_deepseek_ai_dsh_client_ui_primitives.IconCheckOutlineRegular);
 const IconWarningOutlineRegular = iconOrNull(_deepseek_ai_dsh_client_ui_primitives.IconWarningOutlineRegular);
 const IconSettingsOutlineRegular = iconOrNull(_deepseek_ai_dsh_client_ui_primitives.IconSettingsOutlineRegular);
+const IconSearchOutlineRegular = iconOrNull(_deepseek_ai_dsh_client_ui_primitives.IconSearchOutlineRegular);
+const IconSparkleRegular = iconOrNull(_deepseek_ai_dsh_client_ui_primitives.IconSparkleRegular);
+const IconEyeOutlineRegular = iconOrNull(_deepseek_ai_dsh_client_ui_primitives.IconEyeOutlineRegular);
 const Toast = iconOrNull(_deepseek_ai_dsh_client_ui_primitives.Toast);
+const EMPTY_MODEL_META = { getSnapshot: () => ({}), subscribe: () => () => {} };
 /** Unplaced portal card: hidden but laid out at a fixed origin so offsetWidth/offsetHeight are real (Menu primitive's measure pass). */
 const MEASURE_STYLE = {
 	visibility: "hidden",
@@ -50,7 +54,7 @@ const MEASURE_STYLE = {
 * column + the card's own padding) removes the loop: hovering a provider only
 * swaps the right column's contents, which scroll.
 */
-const MODEL_PANE_HEIGHT = 348;
+const MODEL_PANE_HEIGHT = 368;
 /** 最近使用：本浏览器里最近点选过的模型（provider + model），仅用于在模型列顶部置顶。 */
 const RECENT_KEY = "dsh-personal-model-picker.recent";
 const RECENT_LIMIT = 8;
@@ -64,6 +68,13 @@ const readRecentModels = () => {
 		return [];
 	}
 };
+const formatContextWindow = (value) => {
+	if (typeof value !== "number" || !Number.isFinite(value) || value <= 0) return "";
+	if (value < 1000) return String(value);
+	const trim = (text) => text.includes(".") ? text.replace(/0+$/, "").replace(/\.$/, "") : text;
+	const k = value / 1000;
+	return Number(k.toFixed(1)) < 1000 ? trim(k.toFixed(1)) + "K" : trim((value / 1e6).toFixed(2)) + "M";
+};
 const rememberRecentModel = (selection) => {
 	try {
 		const next = [{ provider: selection.provider, model: selection.model }, ...readRecentModels().filter((entry) => entry.provider !== selection.provider || entry.model !== selection.model)];
@@ -76,12 +87,14 @@ const rememberRecentModel = (selection) => {
 * store/verbs) + the standard locale seat.
 * @returns the trigger and, while open, the two-level menu.
 */
-function ModelSelect({ locked, available, directory, load, select, openSettings, t }) {
+function ModelSelect({ locked, available, directory, load, select, openSettings, meta, loadMeta, t }) {
 	const effortDisplayName = (value) => {
 		const key = EFFORT_LABEL_KEYS[String(value).toLowerCase()];
 		return key === void 0 ? value : t(key);
 	};
 	const state = (0, react.useSyncExternalStore)((fn) => directory.subscribe(fn), () => directory.getSnapshot());
+	const metaStore = meta ?? EMPTY_MODEL_META;
+	const modelMeta = (0, react.useSyncExternalStore)((fn) => metaStore.subscribe(fn), () => metaStore.getSnapshot());
 	const [open, setOpen] = (0, react.useState)(false);
 	const [pane, setPane] = (0, react.useState)("root");
 	const lastActionRef = (0, react.useRef)("load");
@@ -153,7 +166,7 @@ function ModelSelect({ locked, available, directory, load, select, openSettings,
 			// The provider column has to show names in full, so the card may grow past the trigger
 			// area: at least 380px (a ~150px provider column once the 40% split applies), capped by
 			// the viewport. Names longer than the column wrap instead of ellipsizing.
-			const width = Math.min(Math.max(anchor?.width ?? 320, 420), window.innerWidth - MARGIN * 2, 560);
+			const width = Math.min(Math.max(anchor?.width ?? 320, 440), window.innerWidth - MARGIN * 2, 560);
 			// Measure after applying the constrained width; both columns share this card.
 			if (menuRef.current && modelPane) {
 				menuRef.current.style.width = `${width}px`;
@@ -171,7 +184,7 @@ function ModelSelect({ locked, available, directory, load, select, openSettings,
 				// width above is the real ceiling; otherwise the provider column silently shrinks.
 				maxWidth: modelPane ? placement.width : undefined,
 				height: modelPane ? placement.height : undefined,
-				maxHeight: placement.height, borderRadius: 12
+				maxHeight: placement.height, borderRadius: 16
 			});
 		};
 		place();
@@ -191,6 +204,7 @@ function ModelSelect({ locked, available, directory, load, select, openSettings,
 		setHoverModelId(null);
 		setQuery("");
 		setRecent(readRecentModels());
+		loadMeta?.();
 		setPane("model");
 		setOpen(true);
 		reload();
@@ -341,15 +355,25 @@ function ModelSelect({ locked, available, directory, load, select, openSettings,
 	};
 	const renderModelRow = (group, model, showProvider, keyPrefix = "", onHoverExtra = null) => {
 		const selected = state.current?.provider === group.id && state.current.model === model.id;
+		const info = modelMeta?.[group.id + "/" + model.id] ?? modelMeta?.[model.id];
+		const contextText = formatContextWindow(info?.contextWindow);
 		return (0, react_jsx_runtime.jsxs)("button", {
-			ref: itemRef(), type: "button", role: "menuitemradio", "aria-checked": selected, className: clsx(ModelSelect_module_css_default.option, selected && ModelSelect_module_css_default.selected), title: model.name ?? model.id, disabled: busy, onMouseEnter: () => { if (!busy) { setHoverModelId(model.id); onHoverExtra?.(); } }, onFocus: () => { setHoverModelId(model.id); onHoverExtra?.(); }, onMouseDown: (event) => { event.preventDefault(); },
+			ref: itemRef(), type: "button", role: "menuitemradio", "aria-checked": selected, className: clsx("personal-model-row", selected && "selected"), title: model.name ?? model.id, disabled: busy, onMouseEnter: () => { if (!busy) { setHoverModelId(model.id); onHoverExtra?.(); } }, onFocus: () => { setHoverModelId(model.id); onHoverExtra?.(); }, onMouseDown: (event) => { event.preventDefault(); },
 			onClick: () => {
 				const reasoningEffort = reasoningEffortForModel(state.current, group.id, model);
 				choose({ provider: group.id, model: model.id, ...reasoningEffort === void 0 ? {} : { reasoningEffort } }, true);
 			},
-			children: [(0, react_jsx_runtime.jsxs)("span", { className: ModelSelect_module_css_default.optionCopy, style: { display: "flex", flexDirection: "row", alignItems: "center", gap: 6, minWidth: 0, whiteSpace: "nowrap", overflow: "hidden" }, children: [(0, react_jsx_runtime.jsx)("span", { style: { overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap", minWidth: 0, flex: "0 1 auto" }, children: model.id })] }), (0, react_jsx_runtime.jsx)("span", { className: ModelSelect_module_css_default.check, children: selected ? (0, react_jsx_runtime.jsx)(IconCheckOutlineRegular, {}) : null })]
+			children: [
+				(0, react_jsx_runtime.jsx)("span", { className: "personal-model-row-name", children: model.id }),
+				(0, react_jsx_runtime.jsxs)("span", { className: "personal-model-row-meta", children: [
+					model.reasoning !== void 0 ? (0, react_jsx_runtime.jsx)("span", { className: "personal-model-row-badge", title: t("menu.reasoningBadge"), "aria-label": t("menu.reasoningBadge"), role: "img", children: (0, react_jsx_runtime.jsx)(IconSparkleRegular, { size: 12 }) }) : null,
+					info?.vision === true ? (0, react_jsx_runtime.jsx)("span", { className: "personal-model-row-badge", title: t("menu.vision"), "aria-label": t("menu.vision"), role: "img", children: (0, react_jsx_runtime.jsx)(IconEyeOutlineRegular, { size: 12 }) }) : null,
+					contextText === "" ? null : (0, react_jsx_runtime.jsx)("span", { className: "personal-model-row-ctx", title: t("menu.context"), children: contextText }),
+					selected ? (0, react_jsx_runtime.jsx)("span", { className: "personal-model-row-check", children: (0, react_jsx_runtime.jsx)(IconCheckOutlineRegular, {}) }) : null
+				] })
+			]
 		}, keyPrefix + group.id + "/" + model.id);
-	};
+	};;
 	return (0, react_jsx_runtime.jsxs)("div", {
 		ref: rootRef,
 		className: ModelSelect_module_css_default.root,
@@ -386,7 +410,7 @@ function ModelSelect({ locked, available, directory, load, select, openSettings,
 			open && (0, react_dom.createPortal)((0, react_jsx_runtime.jsxs)("div", {
 				ref: menuRef,
 				id: `${id}-menu`,
-				className: ModelSelect_module_css_default.menu,
+				className: clsx(ModelSelect_module_css_default.menu, "personal-model-menu"),
 				style: menuPos ?? MEASURE_STYLE,
 				role: "menu",
 				"aria-label": t("menu.aria"),
@@ -431,55 +455,40 @@ function ModelSelect({ locked, available, directory, load, select, openSettings,
 							(0, react_jsx_runtime.jsx)(IconChevronRightOutlineRegular, { className: ModelSelect_module_css_default.cellChevron })
 						]
 					})] }),
-					pane.startsWith("model") && (0, react_jsx_runtime.jsxs)("div", { style: { flex: "none", display: "flex", alignItems: "center", gap: 2, padding: "2px 6px 4px", borderBottom: "1px solid var(--dsw-alias-border-l1)", marginBottom: 2 }, children: [(0, react_jsx_runtime.jsx)("input", { type: "text", value: query, placeholder: "\u641C\u7D22\u6A21\u578B\u540D\u79F0\u3001ID \u6216\u4F9B\u5E94\u5546\u2026", "aria-label": "\u641C\u7D22\u6A21\u578B", onChange: (event) => setQuery(event.target.value), style: { flex: "1 1 auto", minWidth: 0, boxSizing: "border-box", height: 22, background: "transparent", border: "none", borderRadius: 0, color: "var(--dsw-alias-label-primary)", fontSize: 12, padding: "0 6px", outline: "none" } }), (0, react_jsx_runtime.jsx)("button", { type: "button", className: "personal-model-gear", title: t("menu.settings"), "aria-label": t("menu.settings"), onClick: (event) => { event.preventDefault(); event.stopPropagation(); close(); openSettings?.(); }, children: (0, react_jsx_runtime.jsx)(IconSettingsOutlineRegular, { size: 14 }) })] }),
-					pane.startsWith("model") && (0, react_jsx_runtime.jsxs)("div", {
-						className: "personal-model-columns",
-						style: { display: "grid", gridTemplateColumns: "minmax(0, 40%) minmax(0, 1fr)", gridTemplateRows: "32px minmax(0, 1fr) auto", width: "100%", flex: "1 1 auto", minHeight: 0, overflow: "hidden" },
-						children: [
-							(0, react_jsx_runtime.jsxs)("div", {
-								style: { gridColumn: 1, gridRow: "1 / 3", display: "flex", flexDirection: "column", minWidth: 0, minHeight: 0, overflow: "hidden", padding: "0 3px 2px 0" },
-								children: [
-									(0, react_jsx_runtime.jsx)("div", { style: { flex: "none", padding: "4px 6px 2px", fontSize: 12, color: "var(--dsw-alias-label-secondary)", fontWeight: 600 }, children: t("menu.provider") }),
-									(0, react_jsx_runtime.jsxs)("div", {
-										style: { flex: "1 1 auto", minHeight: 0, overflowY: "auto", overflowX: "hidden" },
-										children: [
-									state.groups.map((group) => {
-										const providerSelected = state.current?.provider === group.id;
-										const providerActive = group.id === activeProviderId;
-										return (0, react_jsx_runtime.jsxs)("button", {
-											ref: itemRef(), title: group.name, type: "button", role: "menuitemradio", "aria-checked": providerSelected,
-											className: clsx(ModelSelect_module_css_default.option, providerActive && ModelSelect_module_css_default.selected),
-											style: { width: "100%", textAlign: "left", display: "flex", alignItems: "center", gap: 8 },
-											onMouseEnter: () => { setHoverModelId(null); schedulePane(`model:${group.id}`); }, onFocus: () => { setHoverModelId(null); setPane(`model:${group.id}`); }, onClick: () => { setHoverModelId(null); setPane(`model:${group.id}`); },
-											children: [(0, react_jsx_runtime.jsx)("span", { className: ModelSelect_module_css_default.optionCopy, style: { minWidth: 0 }, children: (0, react_jsx_runtime.jsx)("span", { className: ModelSelect_module_css_default.modelName, style: { whiteSpace: "normal", overflowWrap: "anywhere", textOverflow: "clip", lineHeight: "18px" }, children: group.name }) }), providerSelected && (0, react_jsx_runtime.jsx)("span", { className: ModelSelect_module_css_default.check, children: (0, react_jsx_runtime.jsx)(IconCheckOutlineRegular, {}) })]
-										}, group.id);
-									}),
-									state.failures.map((failure) => (0, react_jsx_runtime.jsx)("div", { className: ModelSelect_module_css_default.warning, children: t("warning.groupLoad", { name: failure.name, message: failure.message }) }, failure.id)),
-										(0, react_jsx_runtime.jsx)("div", { style: { flex: "none", height: 1, background: "var(--dsw-alias-border-l1)", margin: "4px 6px 2px" } }),
-										(0, react_jsx_runtime.jsxs)("button", {
-											ref: itemRef(), type: "button", role: "menuitemradio", "aria-checked": recentPane,
-											className: clsx(ModelSelect_module_css_default.option, recentPane && ModelSelect_module_css_default.selected),
-											style: { width: "100%", textAlign: "left", display: "flex", alignItems: "center", gap: 8 },
-											onMouseEnter: () => { setHoverModelId(null); schedulePane("model:recent"); }, onFocus: () => { setHoverModelId(null); setPane("model:recent"); }, onClick: () => { setHoverModelId(null); setPane("model:recent"); },
-											children: [(0, react_jsx_runtime.jsx)("span", { className: ModelSelect_module_css_default.optionCopy, style: { minWidth: 0 }, children: (0, react_jsx_runtime.jsx)("span", { className: ModelSelect_module_css_default.modelName, style: { whiteSpace: "normal", overflowWrap: "anywhere", textOverflow: "clip", lineHeight: "18px" }, children: t("menu.recent") }) }), recentEntries.length > 0 ? (0, react_jsx_runtime.jsx)("span", { className: ModelSelect_module_css_default.check, style: { color: "var(--dsw-alias-label-tertiary)" }, children: (0, react_jsx_runtime.jsx)("span", { style: { fontSize: 11, lineHeight: "16px" }, children: String(recentEntries.length) }) }) : null]
-										}, "recent-group")
-										]
-									})
-								]
-							}),
-							activeGroup !== void 0 && (0, react_jsx_runtime.jsxs)("div", {
-								key: activeGroup.id,
-								style: { gridColumn: 2, gridRow: "1 / 3", minWidth: 0, minHeight: 0, overflowY: "auto", overflowX: "hidden", padding: "0 0 2px 4px", borderLeft: "1px solid var(--dsw-alias-border-l1)" },
-								children: [(0, react_jsx_runtime.jsx)("div", { style: { position: "sticky", top: 0, background: "var(--dsw-alias-bg-layer-1)", padding: "4px 6px", height: 32, boxSizing: "border-box", color: "var(--dsw-alias-label-secondary)", fontSize: 12, fontWeight: 600 }, children: t("menu.model") }), modelQuery !== "" ? (searchMatches.length === 0 ? (0, react_jsx_runtime.jsx)("div", { style: { padding: "10px 6px", color: "var(--dsw-alias-label-tertiary)", fontSize: 12 }, children: "\u65E0\u5339\u914D\u6A21\u578B" }) : searchMatches.map((entry) => renderModelRow(entry.group, entry.model, true))) : activeGroup.models.map((model) => renderModelRow(activeGroup, model, false))]
-							}),
-							recentPane && (0, react_jsx_runtime.jsxs)("div", {
-								key: "recent",
-								style: { gridColumn: 2, gridRow: "1 / 3", minWidth: 0, minHeight: 0, overflowY: "auto", overflowX: "hidden", padding: "0 0 2px 4px", borderLeft: "1px solid var(--dsw-alias-border-l1)" },
-								children: [(0, react_jsx_runtime.jsx)("div", { style: { position: "sticky", top: 0, background: "var(--dsw-alias-bg-layer-1)", padding: "4px 6px", height: 32, boxSizing: "border-box", color: "var(--dsw-alias-label-secondary)", fontSize: 12, fontWeight: 600 }, children: t("menu.recent") }), recentEntries.length === 0 ? (0, react_jsx_runtime.jsx)("div", { style: { padding: "10px 6px", color: "var(--dsw-alias-label-tertiary)", fontSize: 12 }, children: "\u6682\u65E0\u6700\u8FD1\u4F7F\u7528" }) : recentEntries.map((entry) => renderModelRow(entry.group, entry.model, true, "recent/"))]
-							}),
-							footerModel !== void 0 && (0, react_jsx_runtime.jsxs)("div", { style: { gridColumn: "1 / 3", gridRow: 3, display: "flex", alignItems: "center", gap: 6, flexWrap: "wrap", padding: "6px 6px 4px", borderTop: "1px solid var(--dsw-alias-border-l1)", minWidth: 0 }, children: [(0, react_jsx_runtime.jsx)("span", { style: { flex: "none", color: "var(--dsw-alias-label-secondary)", fontSize: 12, marginRight: 2 }, children: t("menu.effort") }), footerEfforts.length === 0 ? (0, react_jsx_runtime.jsx)("span", { style: { color: "var(--dsw-alias-label-tertiary)", fontSize: 12 }, children: t("effort.providerDefault") }) : footerEfforts.map((level) => (0, react_jsx_runtime.jsx)("button", { type: "button", disabled: busy, role: "menuitemradio", "aria-checked": footerActiveEffort === level.effort, onClick: () => { chooseFooterEffort(level.effort); }, style: { flex: "none", width: "auto", minHeight: 0, border: footerActiveEffort === level.effort ? "1px solid var(--dsw-alias-border-l3)" : "1px solid var(--dsw-alias-border-l1)", background: footerActiveEffort === level.effort ? "var(--dsw-alias-interactive-bg-hover)" : "transparent", color: footerActiveEffort === level.effort ? "var(--dsw-alias-label-primary)" : "var(--dsw-alias-label-secondary)", borderRadius: 999, padding: "2px 10px", fontSize: 12, lineHeight: "18px", cursor: busy ? "default" : "pointer", fontWeight: footerActiveEffort === level.effort ? 600 : 500 }, children: level.label }, level.key))] })
-						]
-					}),
+					pane.startsWith("model") && (0, react_jsx_runtime.jsxs)(react_jsx_runtime.Fragment, { children: [
+						(0, react_jsx_runtime.jsxs)("div", { className: "personal-model-searchbar", children: [
+							(0, react_jsx_runtime.jsx)(IconSearchOutlineRegular, { size: 14 }),
+							(0, react_jsx_runtime.jsx)("input", { className: "personal-model-search-input", type: "text", value: query, placeholder: t("menu.search"), "aria-label": t("menu.search"), onChange: (event) => setQuery(event.target.value) }),
+							(0, react_jsx_runtime.jsx)("button", { type: "button", className: "personal-model-gear", title: t("menu.settings"), "aria-label": t("menu.settings"), onClick: (event) => { event.preventDefault(); event.stopPropagation(); close(); openSettings?.(); }, children: (0, react_jsx_runtime.jsx)(IconSettingsOutlineRegular, { size: 14 }) })
+						] }),
+						(0, react_jsx_runtime.jsxs)("div", { className: "personal-model-body", children: [
+							(0, react_jsx_runtime.jsxs)("div", { className: "personal-model-rail", role: "group", "aria-label": t("menu.provider"), children: [
+								(0, react_jsx_runtime.jsxs)("button", {
+									ref: itemRef(), type: "button", role: "menuitemradio", "aria-checked": recentPane,
+									className: clsx("personal-model-rail-item", recentPane && "active"),
+									onMouseEnter: () => { setHoverModelId(null); schedulePane("model:recent"); }, onFocus: () => { setHoverModelId(null); setPane("model:recent"); }, onClick: () => { setHoverModelId(null); setPane("model:recent"); },
+									title: t("menu.recent"),
+									children: [(0, react_jsx_runtime.jsx)("span", { className: "personal-model-rail-label", children: t("menu.recent") }), (0, react_jsx_runtime.jsx)("span", { className: "personal-model-rail-count", children: String(recentEntries.length) })]
+								}, "recent-group"),
+								state.groups.map((group) => {
+									const providerActive = group.id === activeProviderId;
+									return (0, react_jsx_runtime.jsxs)("button", {
+										ref: itemRef(), type: "button", role: "menuitemradio", "aria-checked": state.current?.provider === group.id,
+										className: clsx("personal-model-rail-item", providerActive && "active"),
+										onMouseEnter: () => { setHoverModelId(null); schedulePane(`model:${group.id}`); }, onFocus: () => { setHoverModelId(null); setPane(`model:${group.id}`); }, onClick: () => { setHoverModelId(null); setPane(`model:${group.id}`); },
+										title: group.name,
+										children: [(0, react_jsx_runtime.jsx)("span", { className: "personal-model-rail-label", children: group.name }), (0, react_jsx_runtime.jsx)("span", { className: "personal-model-rail-count", children: String(group.models.length) })]
+									}, group.id);
+								}),
+								state.failures.map((failure) => (0, react_jsx_runtime.jsx)("div", { className: ModelSelect_module_css_default.warning, children: t("warning.groupLoad", { name: failure.name, message: failure.message }) }, failure.id))
+							] }),
+							(0, react_jsx_runtime.jsx)("div", { className: "personal-model-list", children: modelQuery !== "" ? (searchMatches.length === 0 ? (0, react_jsx_runtime.jsx)("div", { className: "personal-model-empty", children: t("menu.noMatch") }) : searchMatches.map((entry) => renderModelRow(entry.group, entry.model, true))) : recentPane ? (recentEntries.length === 0 ? (0, react_jsx_runtime.jsx)("div", { className: "personal-model-empty", children: t("menu.noRecent") }) : recentEntries.map((entry) => renderModelRow(entry.group, entry.model, true, "recent/"))) : activeGroup !== void 0 ? activeGroup.models.map((model) => renderModelRow(activeGroup, model, false)) : (0, react_jsx_runtime.jsx)("div", { className: "personal-model-empty", children: t("menu.noMatch") }) })
+						] }),
+						footerModel !== void 0 && (0, react_jsx_runtime.jsxs)("div", { className: "personal-model-reasoning", children: [
+							(0, react_jsx_runtime.jsx)("span", { className: "personal-model-reasoning-label", children: t("menu.reasoningShort") }),
+							footerEfforts.length === 0 ? (0, react_jsx_runtime.jsx)("span", { className: "personal-model-reasoning-empty", children: t("effort.providerDefault") }) : (0, react_jsx_runtime.jsx)("div", { className: "personal-model-segment", role: "group", "aria-label": t("menu.effort"), children: footerEfforts.map((level) => (0, react_jsx_runtime.jsx)("button", { type: "button", disabled: busy, role: "menuitemradio", "aria-checked": footerActiveEffort === level.effort, className: footerActiveEffort === level.effort ? "active" : void 0, title: level.label, onClick: () => { chooseFooterEffort(level.effort); }, children: level.effort === void 0 ? "omit" : level.effort }, level.key)) })
+						] })
+					] }),
 					pane === "effort" && (0, react_jsx_runtime.jsxs)(react_jsx_runtime.Fragment, { children: [state.error !== null && lastActionRef.current === "load" && (0, react_jsx_runtime.jsxs)("div", {
 						className: ModelSelect_module_css_default.error,
 						children: [(0, react_jsx_runtime.jsx)("span", { children: t("error.action", { message: state.error }) }), (0, react_jsx_runtime.jsx)("button", {
