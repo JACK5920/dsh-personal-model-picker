@@ -1,6 +1,6 @@
 # 本地增强说明（JACK5920）
 
-本仓库基于 `JuYueYe/dsh-personal-model-picker` v1.1.7（MIT）的发布包，在其客户端实现上做了本地增强；当前工作副本版本为 v1.2.8。
+本仓库基于 `JuYueYe/dsh-personal-model-picker` v1.1.7（MIT）的发布包，在其客户端实现上做了本地增强；当前工作副本版本为 v1.2.9。
 运行时真正加载的是 `dist/client.cjs`（`src/model-select.js` 等为对应的可读源文件，二者已同步修改）。
 **未修改 DeepSeek Harness 宿主（app.asar）任何内容**，所有改动仅限本插件。
 
@@ -36,7 +36,7 @@
    - 数据存于 `localStorage` 的 `dsh-personal-model-picker.recent`（`[{provider, model}]`），最新在前。
 
 8. **菜单齿轮按钮**
-   - 模型菜单搜索框行右侧新增齿轮按钮，点击关闭菜单并直接打开「设置 → 模型」页；悬停时旋转 180° 并持续自转，按下缩放反馈。
+   - 模型菜单搜索框行右侧新增齿轮按钮，点击关闭菜单并直接打开「设置 → 模型」页；悬停时旋转 180° 并持续自转、背景保持透明，按下缩放反馈。
 
 ## 兼容性 / 注意
 

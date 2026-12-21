@@ -31,7 +31,7 @@ dsh plugin --profile web add github:JuYueYe/dsh-personal-model-picker
 
 **版本与兼容**
 
-- 当前版本 `1.2.8`。包清单声明的目标宿主范围为 DSH `^0.3.0-rc.1`，覆盖当前 `0.3.0-rc.1`；其余版本仍需按实际宿主验证。原始改编基线为 `0.1.5-rc.2`。
+- 当前版本 `1.2.9`。包清单声明的目标宿主范围为 DSH `^0.3.0-rc.1`，覆盖当前 `0.3.0-rc.1`；其余版本仍需按实际宿主验证。原始改编基线为 `0.1.5-rc.2`。
 - 图标导出随核心版本改过名：0.1.5 时代是 `IconXxx14` / `IconXxx16`，`0.2.0-rc.2` 起统一为 `IconXxxRegular`。本插件按 `...Regular` 取名——名字对不上时图标取到 `undefined`，React 渲染 `<undefined />` 会抛错，座位项被槽机制除名（`abdicate`），表现为**模型入口整个消失**（而不是样式错乱）。换核时先核对 `@deepseek-ai/dsh-client-ui-primitives` 的实际导出。
 - 用词与官方对齐：`推理等级`（官方 `menu.effort`）。
 - DSH `0.3.0-rc.1` 兼容移植要点：模型目录改由 `remote.models.catalog()` 读取（原 `remote.session.modelCatalog()`）；模型目录服务 `ModelDirectoryResolver` 仍以 Cordis `Service`（名 `modelDirectories`）注册，依赖新增 `remote.models`、`remote.subagents`；per-session 目录改用绑定（binding）作为缓存键；选择按会话类型路由到 `remote.session.selectModel` 或 `remote.subagents.selectModelByUser`；可选择性判定改为 `address.mode === "continuable"`。
@@ -71,6 +71,10 @@ pnpm update dsh-personal-model-picker
 停用该 bundle，或把它从 `dsh.profile.bundles` 移除，然后**重启宿主**，官方模型入口即恢复。本插件只禁用官方那一个 entry、不直接改官方文件，因此移除后不会留下需要手工修复的残留。
 
 ## 变更
+
+### 1.2.9
+
+- **齿轮按钮悬停背景改为透明**：去掉 hover 时的灰色方块底（`--dsw-alias-interactive-bg-hover` 在菜单背景上偏亮、像贴上去的色块），只保留旋转动画和图标颜色提亮，与搜索框背景融为一体。
 
 ### 1.2.8
 
